@@ -11,8 +11,7 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddDbContextFactory<JunnyCalderonDbContext>(options =>
 {
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
-    .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
 
