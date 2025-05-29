@@ -1,0 +1,33 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35527.113 d17.12
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Desing", "Desing", "{1047AE92-FFAF-4F69-9CF8-E53E715435C1}"
+	ProjectSection(SolutionItems) = preProject
+		DiagramaDeClases.md = DiagramaDeClases.md
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JunnyCalderon.Shared", "JunnyCalderon.Shared\JunnyCalderon.Shared.csproj", "{1A96A4A7-B1C3-4C08-B132-8B3E8397D306}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JunnyCalderon.App", "JunnyCalderon.App\JunnyCalderon.App.csproj", "{7637A8C8-58BE-4C5A-AD07-27349A2C34FB}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{1A96A4A7-B1C3-4C08-B132-8B3E8397D306}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1A96A4A7-B1C3-4C08-B132-8B3E8397D306}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1A96A4A7-B1C3-4C08-B132-8B3E8397D306}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1A96A4A7-B1C3-4C08-B132-8B3E8397D306}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7637A8C8-58BE-4C5A-AD07-27349A2C34FB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7637A8C8-58BE-4C5A-AD07-27349A2C34FB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7637A8C8-58BE-4C5A-AD07-27349A2C34FB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7637A8C8-58BE-4C5A-AD07-27349A2C34FB}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
