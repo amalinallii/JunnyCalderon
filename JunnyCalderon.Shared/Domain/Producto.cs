@@ -9,16 +9,15 @@ namespace JunnyCalderon.Shared.Domain
     public class Producto
     {
         public int Id { get; set; }
-        public string Nombre { get; set; }
-        public string Marca { get; set; }
-        public decimal PrecioPublico { get; set; }
-        public decimal PrecioCompra { get; set; }
-        public int Stock { get; set; }
+        public string Nombre { get; set; } = null!;
+        public int StockMinimo { get; set; }
+        public int CategoriaId { get; set; }
+        public Categoria Categoria { get; set; } = null!;
 
-        public int IdProveedor { get; set; }
-        public Proveedor Proveedor { get; set; }
+        // 1 Producto a muchos DetalleProducto (1:N)
+        public List<DetalleProducto> DetallesProducto { get; set; } = new List<DetalleProducto>();
 
-        public List<Venta> Ventas { get; set; } = new();
+       
     }
 
 }

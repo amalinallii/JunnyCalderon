@@ -8,8 +8,8 @@ namespace JunnyCalderon.Shared.Enums
 {
     public enum GenderEnum
     {
-        Masculino,
-        Femenino,
-        Otro
+        Otro = 0,
+        Hombre = 1,
+        Mujer = 2
     }
 }
