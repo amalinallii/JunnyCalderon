@@ -1,4 +1,5 @@
-﻿using JunnyCalderon.Shared.Enums;
+﻿
+using JunnyCalderon.Shared.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,17 +11,20 @@ namespace JunnyCalderon.Shared.Domain
     public class Cliente
     {
         public int Id { get; set; }
-        public string Nombre { get; set; }
-        public string Apellidos { get; set; }
+        public string Nombre { get; set; } = null!;
+        public string Apellidos { get; set; } = null!;
         public GenderEnum Sexo { get; set; }
-        public string Telefono { get; set; }
-        public string Correo { get; set; }
+        public string Telefono { get; set; } = null!;
+        public string Correo { get; set; } = null!;
         public string? RFC { get; set; }
         public bool IsEnable { get; set; }
         public string? Nota { get; set; }
 
-        public List<Cita> Citas { get; set; } = new();
-        public List<Venta> Ventas { get; set; } = new();
+        // 1 Cliente a muchos Citas (1:N)
+        public List<Cita> Citas { get; set; } = [];
+
+        // 1 Cliente a muchas Ventas (1:N), opcional
+        public List<Venta>? Ventas { get; set; }
     }
 
 }

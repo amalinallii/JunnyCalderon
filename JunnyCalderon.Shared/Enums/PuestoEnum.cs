@@ -8,10 +8,9 @@ namespace JunnyCalderon.Shared.Enums
 {
     public enum PuestoEnum
     {
-        Recepcionista,
-        Estilista,
-        Administrador,
-        Otro
+        Administrador = 0,
+        Estilista = 1,
+        Asistente = 2
+ 
     }
 }
-
