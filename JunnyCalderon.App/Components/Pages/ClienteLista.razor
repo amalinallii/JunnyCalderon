@@ -1,0 +1,54 @@
+﻿@page "/clientes"
+@rendermode InteractiveServer
+
+<div class="encabezado-empleados">
+    <div class="espacio-vacio"></div>
+
+    <h1 class="titulo-lujo">Clientes</h1>
+
+    <button class="btn-nuevo-empleado" @onclick="AgregarCliente">
+        + Nuevo Cliente
+    </button>
+</div>
+
+@if (Clientes == null)
+{
+    <p>Cargando clientes...</p>
+}
+else if (!Clientes.Any())
+{
+    <div class="alert-editorial">No hay clientes registrados.</div>
+}
+else
+{
+    <table class="tabla-empleados">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Teléfono</th>
+                <th>Estado</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var cli in Clientes)
+            {
+                <tr>
+                    <td class="dato-grande">@cli.Nombre @cli.Apellidos</td>
+                    <td class="dato-grande">@cli.Telefono</td>
+                    <td>
+                        <span class="estado @(cli.IsEnable ? "activo" : "inactivo")">
+                            @(cli.IsEnable ? "Activo" : "Inactivo")
+                        </span>
+                    </td>
+                    <td>
+                        <a href="@($"/clienteDetalle/{cli.Id}")" class="btn-detalle">
+                            Ver más
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+

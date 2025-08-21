@@ -9,9 +9,10 @@ namespace JunnyCalderon.Shared.Enums
     public enum StatusEnum
     {
         Disponible = 0,
-        Ocupado = 1,
-        Concretado = 2,
-        Cancelado = 3
+        Confirmada = 1,
+        Completada = 2,
+        NoCompletada=3,
+        Cancelada = 4
     }
     
 }

@@ -1,0 +1,107 @@
+﻿@page "/citas"
+@using System.Globalization
+@using JunnyCalderon.App.Components.Modales
+@using JunnyCalderon.Shared.Enums
+
+
+
+<h2 class="titulo-lujo">Agenda semanal</h2>
+
+<div class="agenda-layout">
+    <aside class="sidebar-filtro">
+        <label style="color: #000;">____________</label>
+        <div class="grupo-filtro">
+            <label style="color: #000;">Semana</label>
+        <input type="week" class="input-filtro" @bind="SemanaActual" @bind:after="CargarSemana" />
+    </div>
+        <label style="color: #000;">____________</label>
+    <div class="grupo-filtro">
+            <label style="color: #000;" >Profesional</label>
+        <select class="input-filtro" @onchange="FiltrarPorProfesional">
+            <option value="">-- Todos --</option>
+            @foreach (var prof in Profesionales)
+            {
+                <option value="@prof.Id">@prof.Nombre</option>
+            }
+        </select>
+    </div>
+        <label style="color: #000;">____________</label>
+    <div class="grupo-filtro">
+            <label style="color: #000;">Estatus</label>
+        <select class="input-filtro" @onchange="FiltrarPorEstatus">
+            <option value="">-- Todos --</option>
+                @foreach (var status in Enum.GetValues<StatusEnum>().Cast<StatusEnum>().Where(s => s != StatusEnum.Disponible))
+                {
+                    <option value="@status">@status</option>
+                }
+
+        </select>
+    </div>
+        <label style="color: #000;">____________</label>
+    <div class="grupo-filtro">
+            <label style="color: #000;">Color del servicio</label>
+        <select class="input-filtro" @onchange="FiltrarPorColor">
+            <option value="">-- Todos --</option>
+                @foreach (var color in ColoresDisponibles)
+                {
+                    <option value="@color" style="background-color:@color; color: white;">
+                        @color
+                    </option>
+                }
+        </select>
+    </div>
+    </aside>
+
+    <main class="agenda-cuadricula">
+        <table class="agenda-grid">
+            <thead>
+                <tr>
+                    <th>Hora</th>
+                    @foreach (var dia in Dias)
+                    {
+
+                        <th>@dia.ToString("ddd dd", new CultureInfo("es-MX"))</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var hora in Horas)
+                {
+                    <tr>
+                        <td class="hora-label">@hora.ToString(@"hh\:mm")</td>
+                        @foreach (var dia in Dias)
+                        {
+
+                            var cita = ObtenerCitaEnCelda(dia, hora);
+                            var estilo = ObtenerEstiloPorColorServicio(cita);
+                            <td style="@estilo" @onclick="@(() => AbrirModal(dia, hora, cita))">
+                                @if (cita != null && EsInicioDeCita(cita, dia, hora))
+                                {
+                                    <div class="resumen-cita">
+                                        <strong>@cita.Cliente.Nombre @cita.Cliente.Apellidos</strong><br />
+                                        @foreach (var servicioCita in cita.Servicios)
+                                        {
+                                            <div style="font-size: 0.8rem;">@servicioCita.Servicio?.Nombre</div>
+                                        }
+                                    
+                                    </div>
+                                }
+                            </td>
+
+                        }
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+
+    </main>
+</div>
+
+<AgregarCitaModal Fecha="@FechaSeleccionada"
+                  Visible="@MostrarAgregar"
+                  OnClose="@CerrarModales" />
+
+<DetallesCitaModal Cita="@CitaSeleccionada"
+                   Visible="@MostrarDetalles"
+                   OnClose="@CerrarModales" />

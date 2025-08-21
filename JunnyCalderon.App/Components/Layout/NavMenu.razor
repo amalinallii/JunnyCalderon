@@ -1,28 +1,59 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">JunnyCalderon.App</a>
+﻿<nav class="menu-editorial">
+    <div class="menu-container">
+        <a href="/" class="menu-logo">JunyCalderon</a>
+
+        <ul class="menu-links">
+            <li>
+                <NavLink href="/" class="menu-link" Match="NavLinkMatch.All">
+                    <span class="bi bi-speedometer2 icono"></span> Dashboard
+                </NavLink>
+            </li>
+
+            <li class="menu-item">
+                <span><span class="bi bi-people-fill icono"></span> Personas</span>
+                <ul class="submenu">
+                    <li><NavLink href="/clientes">Clientes</NavLink></li>
+                    <li><NavLink href="/empleados">Empleados</NavLink></li>
+                </ul>
+            </li>
+
+            <li class="menu-item">
+                <span><span class="bi bi-scissors icono"></span> Servicios y Citas</span>
+                <ul class="submenu">
+                    <li><NavLink href="/servicios">Servicios</NavLink></li>
+                    <li><NavLink href="/citas">Citas</NavLink></li>
+                </ul>
+            </li>
+
+            <li class="menu-item">
+                <span><span class="bi bi-box-seam icono"></span> Inventario</span>
+                <ul class="submenu">
+                    <li><NavLink href="/productos">Inventario</NavLink></li>
+                    <li><NavLink href="/proveedores">Proveedores</NavLink></li>
+                    <li><NavLink href="/compras">Compras</NavLink></li>
+                </ul>
+            </li>
+
+            <li class="menu-item">
+                <span><span class="bi bi-cash-coin icono"></span> Ventas</span>
+                <ul class="submenu">
+                    <li><NavLink href="/ventas">Punto de Venta</NavLink></li>
+                    <li><NavLink href="/Corte-Caja">Corte de Caja</NavLink></li>
+
+                </ul>
+            </li>
+
+            <li>
+                <NavLink href="/reportes" class="menu-link">
+                    <span class="bi bi-bar-chart-line-fill icono"></span> Reportes
+                </NavLink>
+            </li>
+
+            <li>
+                <NavLink href="/configuracion" class="menu-link">
+                    <span class="bi bi-gear-fill icono"></span> Configuración
+                </NavLink>
+            </li>
+        </ul>
     </div>
-</div>
-
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
-
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
-            </NavLink>
-        </div>
-    </nav>
+</nav>

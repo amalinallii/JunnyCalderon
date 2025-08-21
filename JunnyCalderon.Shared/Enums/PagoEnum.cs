@@ -8,10 +8,10 @@ namespace JunnyCalderon.Shared.Enums
 {
     public enum PagoEnum
     {
-        Tarjeta = 0,
-        Efectivo = 1,
-        Transferencia = 2,
-        Mixto = 3
+        
+        Efectivo = 0,
+        Transferencia = 1,
+       
     }
 
 }

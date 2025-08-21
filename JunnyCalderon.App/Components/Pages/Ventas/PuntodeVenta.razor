@@ -1,0 +1,297 @@
+﻿@page "/ventas"
+@using JunnyCalderon.App.Components.Modales
+
+@using JunnyCalderon.Shared.Enums;
+@rendermode InteractiveServer
+<h1 class="titulo-compra">Registrar Ventas</h1>
+
+<div class="posv-container">
+
+   
+    <div class="posv-header">
+        <div class="posv-header-left">
+            <span class="posv-header-label">Fecha:</span>
+            <span>@fechaActual.ToString("dd/MM/yyyy HH:mm:ss")</span>
+
+           
+            <span class="posv-header-label" style="margin-left:15px;">Venta #</span>
+            <span>@Venta.NoVenta.ToString("D9")</span>
+        </div>
+
+        <div class="posv-header-right">
+            <div class="posv-header-item">
+                <span class="posv-header-label">Cliente:</span>
+                <InputSelect @bind-Value="Venta.ClienteId" class="posv-select">
+                    <option value="">-- Seleccionar --</option>
+                    @foreach (var c in clientes)
+                    {
+                        <option value="@c.Id">@c.Nombre @c.Apellidos</option>
+                    }
+                </InputSelect>
+            </div>
+            <div class="posv-header-item">
+                <span class="posv-header-label">Profesional:</span>
+                <InputSelect @bind-Value="Venta.EmpleadoId" class="posv-select">
+                    <option value="">-- Seleccionar --</option>
+                    @foreach (var e in Empleados)
+                    {
+                        <option value="@e.Id">@e.Nombre @e.Apellidos</option>
+                    }
+                </InputSelect>
+            </div>
+        </div>
+    </div>
+
+
+    
+    <div class="posv-main-grid">
+
+        <!-- Citas -->
+        <div class="posv-appointments">
+            <div class="posv-appointments-header">CITAS DEL DÍA →</div>
+            <div class="posv-appointments-scroll">
+                @foreach (var cita in citasHoy)
+                {
+                    <div class="posv-appointment-card" @onclick="() => CargarCita(cita)">
+                        <span>@cita.Servicios.FirstOrDefault()?.Servicio?.Nombre - @cita.Cliente.Nombre</span>
+                    </div>
+                }
+
+            </div>
+        </div>
+
+        
+        <div class="posv-right-panel">
+            <!-- Servicios -->
+            <div class="posv-services-section">
+                <div class="posv-column-header">
+                    <span class="titulo-povs">SERVICIOS</span>
+                    <input type="text" class="input-compra"
+                           placeholder="Buscar servicio por nombre..."
+                           @bind="BusquedaServicio"
+                           @bind:event="oninput" />
+                </div>
+                <div class="posv-services-scroll-container">
+                    <table class="posv-services-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Descripción</th>
+                                <th></th>
+                                <th>Precio</th>
+                                <th>✔</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var servicio in ServiciosFiltrados)
+                            {
+                                  <tr class="@(ServiciosEnVenta.Any(s => s.ServicioId == servicio.Id) ? "servicio-de-cita" : "")">
+                                    <td>@servicio.Nombre</td>
+                                    <td>@servicio.Descripcion</td>
+                                    <td>
+                                        @if (servicio.Productos.Any())
+                                        {
+                                            foreach (var sp in servicio.Productos)
+                                            {
+                                                <div style="margin-bottom: 4px;">
+                                                    <strong>@sp.Producto?.Nombre:</strong>
+                                                     <select class="input-compra" 
+                        @bind="sp.DetalleProductoId"
+                      >
+                    <option value="">--Seleccionar detalle--</option>
+                    @foreach (var dp in ObtenerDetalles(sp))
+                    {
+                        <option value="@dp.Id">@dp.Descripcion</option>
+                    }
+                </select>
+
+                                                </div>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span>-</span>
+                                        }
+                                    </td>
+
+                                    <td>@servicio.PrecioUnitario.ToString("C")</td>
+                                    <td>
+                                        <input type="checkbox"
+                                               checked="@ServiciosEnVenta.Any(s => s.ServicioId == servicio.Id)"
+                                               @onchange="@((e) => ToggleServicio(servicio, e.Value))" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Productos -->
+            <div class="posv-products-section">
+                <div class="posv-column-header">
+                    <span class="titulo-povs">PRODUCTOS</span>
+                </div>
+                <div class="posv-products-scroll-container">
+                    <table class="posv-products-table">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Precio</th>
+                                <th>Desc. %</th>
+                                <th>Subtotal</th>
+                                <th>
+                                    <button type="button" class="btn-agregar" @onclick="AgregarFilaVacia">+</button>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var detalle in ProductosEnVenta)
+                            {
+                                <tr>
+                                    <td>
+                                        <input @bind="detalle.DetalleProducto.Codigo"
+                                               class="posv-input"
+                                               @onblur="() => BuscarProductoPorCodigo(detalle)" />
+                                    </td>
+                                    <td>
+                                        <input class="posv-input"
+                                               @bind="detalle.DetalleProducto.Descripcion"
+                                               @oninput="(e) => BuscarProducto(e, detalle)" />
+
+                                        @if (DetalleActivo == detalle && SugerenciasProductos.Any())
+                                        {
+                                            <ul class="posv-suggestions">
+                                                @foreach (var producto in SugerenciasProductos)
+                                                {
+                                                    <li @onclick="() => SeleccionarProductoParaDetalle(detalle, producto)">
+                                                        @producto.Nombre (@producto.DetallesProducto.FirstOrDefault()?.Descripcion)
+                                                    </li>
+                                                }
+                                            </ul>
+                                        }
+                                    </td>
+                                    <td>
+                                        <input type="number"
+                                               class="posv-input posv-input-quantity"
+                                               min="1"
+                                               @bind="detalle.Cantidad"
+                                               @oninput="(e) => OnCantidadChanged(e, detalle)" />
+                                    </td>
+                                    <td>
+                                        <input class="posv-input"
+                                               value="@detalle.PrecioUnitario.ToString("C")"
+                                               readonly />
+                                    </td>
+                                    <td>
+                                        <input type="number"
+                                               class="posv-input posv-input-discount"
+                                               min="0"
+                                               max="100"
+                                               @bind="detalle.DescuentoPorcentaje"
+                                               @oninput="(e) => OnDescuentoChanged(e, detalle)" />
+                                    </td>
+                                    <td class="posv-subtotal">
+                                        @detalle.Subtotal.ToString("C")
+                                    </td>
+                                    <td>
+                                        <button type="button" class="posv-btn posv-btn-delete"
+                                                @onclick="() => EliminarFila(detalle)">
+                                            ✕
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="posv-summary">
+        <div class="posv-summary-row">
+            <span>Subtotal:</span>
+            <span>@SubtotalSinDescuento.ToString("C")</span>
+        </div>
+
+        <div class="posv-summary-row">
+            <span>Descuentos productos:</span>
+            <span>@TotalDescuentos.ToString("C")</span>
+        </div>
+
+        <div class="posv-summary-row">
+            <span>Descuento general (%):</span>
+            <input type="number"
+                   class="input-compra"
+                   min="0" max="100"
+                   @bind="DescuentoGeneral"
+                   @bind:event="oninput" />
+        </div>
+
+        <div class="posv-summary-row posv-summary-total">
+            <span>TOTAL:</span>
+            <span>@TotalConDescuentoGeneral.ToString("C")</span>
+        </div>
+
+        <!-- Método de Pago -->
+        <div class="posv-summary-row">
+            <span>Método de Pago:</span>
+            <InputSelect @bind-Value="MetodoPagoSeleccionado" class="input-compra">
+                @foreach (var metodo in Enum.GetValues(typeof(PagoEnum)))
+                {
+                    <option value="@metodo">@metodo</option>
+                }
+            </InputSelect>
+        </div>
+
+       
+        @if (MetodoPagoSeleccionado == PagoEnum.Efectivo)
+        {
+            <div class="posv-summary-row">
+                <span>Efectivo recibido:</span>
+                <input type="number"
+                       class="input-compra"
+                       min="0"
+                       step="0.1"
+                       @bind="montoRecibidoTemporal"
+                       @bind:event="oninput" />
+            </div>
+
+            <div class="posv-summary-row">
+                <span>Cambio:</span>
+                <span>@CalcularCambioTemporal().ToString("C")</span>
+            </div>
+
+            @if (mostrarErrorPagoInsuficiente)
+            {
+                <div class="payment-error">
+                    El pago es insuficiente. Faltan @(TotalConDescuentoGeneral - montoRecibidoTemporal).ToString("C")
+                </div>
+            }
+        }
+
+
+        <!-- Sección de Crédito -->
+        <div class="posv-summary-row">
+            <span>A Crédito:</span>
+            <input type="checkbox" @bind="EsCredito" />
+        </div>
+
+        <div class="posv-summary-row">
+            <span>Nota:</span>
+            <InputTextArea class="input" @bind-Value="Venta.Comentario" />
+        </div>
+
+        <div class="posv-actions">
+            <button class="posv-btn posv-btn-cancel" @onclick="CancelarVenta">CANCELAR</button>
+            <button class="posv-btn posv-btn-save" @onclick="GuardarVenta">GUARDAR</button>
+        </div>
+    </div>
+   
+
+
+</div>

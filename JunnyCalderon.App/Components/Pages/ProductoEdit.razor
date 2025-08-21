@@ -1,0 +1,107 @@
+﻿@page "/productoEdit/{Id:int}"
+@using JunnyCalderon.App.Components.Modales
+@using JunnyCalderon.Shared.Enums;
+@rendermode InteractiveServer
+@inherits ProductoEditBase
+
+<h1 class="titulo-lujo">Editar Producto</h1>
+
+<EditForm Model="Detalle" OnValidSubmit="HandleValidSubmit" OnInvalidSubmit="HandleInvalidSubmit" class="formulario-lujo">
+    <DataAnnotationsValidator />
+
+    <div class="grid-lujo">
+
+        <div class="campo">
+            <label>Código</label>
+            <InputText class="input" @bind-Value="Detalle.Codigo" />
+        </div>
+
+        <div class="campo campo-nombre2">
+            <label>Producto</label>
+            <InputSelect class="input" @bind-Value="ProductoId">
+                <option value="">-- Selecciona --</option>
+                @foreach (var prod in Productos)
+                {
+                    <option value="@prod.Id">@prod.Nombre</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="campo campo-nombre">
+            <label>Descripción</label>
+            <InputText class="input" @bind-Value="Detalle.Descripcion" />
+        </div>
+
+        <div class="campo">
+            <label>Categoría</label>
+            <InputSelect class="input" @bind-Value="Detalle.CategoriaId">
+                <option value="">-- Selecciona --</option>
+                @foreach (var cat in CategoriasFiltradas)
+                {
+                    <option value="@cat.Id">@cat.Nombre</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="campo">
+            <label>Marca</label>
+            <InputSelect class="input" @bind-Value="Detalle.MarcaId">
+                <option value="">-- Selecciona --</option>
+                @foreach (var marca in MarcasFiltradas)
+                {
+                    <option value="@marca.Id">@marca.Nombre</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="campo">
+            <label>Unidad de medida</label>
+            <InputSelect class="input" @bind-Value="Detalle.UnidadMedida">
+                @foreach (var unidad in Enum.GetValues<UnidadEnum>())
+                {
+                    <option value="@unidad">@unidad</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="campo">
+            <label>Precio público</label>
+            <InputNumber class="input" @bind-Value="Detalle.PrecioPublico" step="0.01" />
+        </div>
+
+        <div class="campo">
+            <label>Precio de compra</label>
+            <InputNumber class="input" @bind-Value="Detalle.PrecioCompra" step="0.01" />
+        </div>
+
+        <div class="campo">
+            <label>Cantidad total</label>
+            <InputNumber class="input" @bind-Value="Detalle.CantidadTotal" step="0.01" />
+        </div>
+
+        <div class="campo">
+            <label>Stock mínimo</label>
+            <InputNumber class="input" @bind-Value="Detalle.StockMinimo" />
+        </div>
+
+        <div class="botones-unificados">
+            <button type="submit" class="btn guardar">Guardar</button>
+            <button type="button" class="btn cancelar" @onclick="Cancelar">Cancelar</button>
+
+            <button type="button" class="btn gris separador" @onclick="() => MostrarModalCategoria = true">
+                Agregar Categoría
+            </button>
+            <button type="button" class="btn gris" @onclick="() => MostrarModalMarca = true">
+                Agregar Marca
+            </button>
+            <button type="button" class="btn gris" @onclick="() => MostrarModalProducto = true">
+                Agregar Producto
+            </button>
+        </div>
+
+    </div>
+</EditForm>
+
+<AgregarMarcaModal @bind-Visible="MostrarModalMarca" OnSave="RecargarMarcas" />
+<AgregarCategoriaModal @bind-Visible="MostrarModalCategoria" OnSave="RecargarCategorias" />
+<AgregarProductoModal @bind-Visible="MostrarModalProducto" OnSave="RecargarProductos" />

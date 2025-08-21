@@ -1,0 +1,50 @@
+﻿@rendermode InteractiveServer
+@using System.ComponentModel.DataAnnotations
+
+@if (Visible)
+{
+    <div class="modal-flotante-overlay">
+        <div class="modal-flotante-container">
+            <div class="modal-flotante-header">
+                <h3>Agregar Categoría</h3>
+                <button type="button" class="modal-flotante-close" @onclick="Cerrar">×</button>
+            </div>
+
+            <div class="modal-flotante-body">
+                <EditForm Model="Categoria" OnValidSubmit="HandleValidSubmit" OnInvalidSubmit="HandleInvalidSubmit">
+                    <DataAnnotationsValidator />
+
+                    <div class="form-group">
+                        <label>Producto <span class="required">*</span></label>
+                        <InputSelect @bind-Value="Categoria.ProductoId" class="form-control">
+                            <option value="">-- Seleccionar --</option>
+                            @if (Productos != null)
+                            {
+                                @foreach (var producto in Productos)
+                                {
+                                    <option value="@producto.Id">@producto.Nombre</option>
+                                }
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="@(() => Categoria.ProductoId)" />
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre <span class="required">*</span></label>
+                        <InputText class="form-control" @bind-Value="Categoria.Nombre" />
+                        <ValidationMessage For="@(() => Categoria.Nombre)" />
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Descripción</label>
+                        <InputTextArea class="form-control" @bind-Value="Categoria.Descripcion" />
+                    </div>
+
+                    <div class="modal-flotante-footer">
+                        <button type="button" class="btn cancelar" @onclick="Cerrar">Cancelar</button>
+                        <button type="submit" class="btn guardar">Guardar</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}

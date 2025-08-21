@@ -1,0 +1,134 @@
+﻿@page "/compras"
+@using JunnyCalderon.App.Components.Modales
+@rendermode InteractiveServer
+
+<h1 class="titulo-compra">Registrar nueva compra</h1>
+
+<EditForm Model="@Compra" OnValidSubmit="GuardarCompra" OnInvalidSubmit="HandleInvalidSubmit">
+    <DataAnnotationsValidator />
+    <div class="panel-compra-recuadro">
+        <div class="panel-izquierdo-compra">
+       
+
+            <div class="campo-compra">
+                <label>No. de compra:</label>
+                <input class="input-compra" value="@Compra.NoCompra.ToString("D8")" disabled />
+            </div>
+            <div class="campo-compra">
+                <label>Fecha:</label>
+                    <input class="input-compra" value="@fechaActual.ToString("dd/MM/yyyy HH:mm:ss")" disabled />
+
+            </div>
+
+
+            <div class="campo-compra">
+                <label>Proveedor:</label>
+                <InputSelect class="input-compra" @bind-Value="Compra.ProveedorId">
+                    <option value="">-- Selecciona un proveedor --</option>
+                    @foreach (var proveedor in proveedores)
+                    {
+                        <option value="@proveedor.Id">@proveedor.Nombre</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="@(() => Compra.ProveedorId)" />
+            </div>
+         </div>
+        </div>
+
+        <div class="panel-derecho-compra">
+        <div class="tabla-compra-wrapper">
+            <table class="tabla-compra">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Precio</th>
+                        <th>Subtotal</th>
+                        <th></th>
+                    </tr>
+                </thead>
+        </table>
+         <div class="tabla-compra-body-scroll">
+            <table class="tabla-compra">
+                    
+                        <tbody class="tabla-body">
+
+                    @foreach (var detalle in Detalles)
+                    {
+                        <tr>
+                            <td>
+                                <input @bind="detalle.CodigoBuscado"
+                                       class="input-compra"
+                                       @onblur="() => BuscarProductoPorCodigo(detalle)" />
+                                <ValidationMessage For="@(() => detalle.CodigoBuscado)" />
+                            </td>
+                           
+                        <td>
+                            <input class="input-compra"
+                                   @bind="detalle.DescripcionProducto"
+                                   @oninput="(e) => BuscarProducto(e, detalle)" />
+
+                            @if (DetalleActivo == detalle && Sugerencias.Any())
+                            {
+                                <ul class="sugerencias-lista">
+                                    @foreach (var sugerencia in Sugerencias)
+                                    {
+                                        <li @onclick="() => SeleccionarProductoParaDetalle(detalle, sugerencia)">
+                                            @sugerencia.Producto.Nombre @sugerencia.Descripcion
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                                  
+
+                        </td>
+                            <td>
+                                <input type="number"
+                                       class="input-compra"
+                                       min="1"
+                                       value="@detalle.Cantidad"
+                                       @oninput="(e) => OnCantidadChanged(e, detalle)" />
+                            </td>
+                            <td>
+                                <input type="number"
+                                       class="input-compra"
+                                       value="@detalle.PrecioUnitario"
+                                       @oninput="(e) => OnPrecioChanged(e, detalle)" />
+                            </td>
+
+                            <td>@detalle.Subtotal.ToString("C")</td>
+                            <td>
+                                <button type="button" class="boton-eliminar"
+                                            @onclick="() => EliminarFila(detalle)">
+                                        <span class="x-bold">✕</span>
+
+                                </button>
+                            </td>
+                        </tr>
+                    }
+    
+                </tbody>
+            </table>
+               
+        </div>
+           
+    </div>
+        <div class="acciones-compra">
+            <button class="boton-agregar-fila" type="button" @onclick="AgregarFila">+</button>
+
+            <div class="acciones-derecha">
+                <div class="total-compra">
+                    Total: @Detalles.Sum(x => x.Total).ToString("C")
+                </div>
+                <button type="submit" class="boton-agregar-fila">Guardar</button>
+            </div>
+        </div>
+
+           
+        </div>
+  
+</EditForm>
+
+
+  

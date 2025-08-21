@@ -1,0 +1,85 @@
+﻿@page "/proveedores"
+@rendermode InteractiveServer
+
+<div class="encabezado-empleados">
+    <div class="espacio-vacio"></div>
+
+    <h1 class="titulo-lujo">Proveedores</h1>
+
+    <button class="btn-nuevo-empleado" @onclick="AgregarProveedor">
+        + Nuevo Proveedor
+    </button>
+</div>
+
+@if (Proveedores == null)
+{
+    <p>Cargando proveedores...</p>
+}
+else if (!Proveedores.Any())
+{
+    <div class="alert-editorial">No hay proveedores registrados.</div>
+}
+else
+{
+    <table class="tabla-empleados">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Teléfono</th>
+                <th>Estado</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var prov in Proveedores)
+            {
+                <tr>
+                    <td class="dato-grande">@prov.Nombre</td>
+                    <td class="dato-grande">@prov.Telefono</td>
+                    <td>
+                        <span class="estado @(prov.IsEnabled ? "activo" : "inactivo")">
+                            @(prov.IsEnabled ? "Activo" : "Inactivo")
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn-detalle" @onclick="() => MostrarDetalle(prov)">
+                            Ver más
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+
+@if (ProveedorSeleccionado is not null)
+{
+    <div class="modal-fondo">
+        <div class="modal-detalles-producto">
+            <h2 class="titulo-modal">@ProveedorSeleccionado.Nombre</h2>
+
+            <div class="modal-datos">
+                <p><strong>Teléfono:</strong> @ProveedorSeleccionado.Telefono</p>
+                <p><strong>Correo:</strong> @ProveedorSeleccionado.Correo</p>
+                <p><strong>Dirección:</strong> @ProveedorSeleccionado.Direccion</p>
+                <p>
+                    <strong>Estado:</strong>
+                    <span class="estado @(ProveedorSeleccionado.IsEnabled ? "activo" : "inactivo")">
+                        @(ProveedorSeleccionado.IsEnabled ? "Activo" : "Inactivo")
+                    </span>
+                </p>
+            </div>
+
+            <div class="acciones">
+                <button class="btn guardar" @onclick="() => Editar(ProveedorSeleccionado.Id)">
+                    <i class="fas fa-edit"></i> Editar
+                </button>
+                <button class="btn eliminar" @onclick="Eliminar">
+                    <i class="fas fa-trash"></i> Eliminar
+                </button>
+                <button class="btn cancelar" @onclick="CerrarModal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+}

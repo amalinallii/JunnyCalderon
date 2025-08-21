@@ -1,0 +1,33 @@
+﻿
+@using JunnyCalderon.Shared.Enums;
+@using System.ComponentModel.DataAnnotations
+
+@if (Visible)
+{
+    <div class="modal-flotante-overlay">
+        <div class="modal-flotante-container">
+            <div class="modal-flotante-header">
+                <h3>Agregar Producto</h3>
+                <button type="button" class="modal-flotante-close" @onclick="Cerrar">×</button>
+            </div>
+
+            <div class="modal-flotante-body">
+                <EditForm Model="Producto" OnValidSubmit="HandleValidSubmit" OnInvalidSubmit="HandleInvalidSubmit">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="form-group">
+                        <label>Nombre <span class="required">*</span></label>
+                        <InputText class="form-control" @bind-Value="Producto.Nombre" />
+                        <ValidationMessage For="@(() => Producto.Nombre)" />
+                    </div>
+
+                    <div class="modal-flotante-footer">
+                        <button type="button" class="btn cancelar" @onclick="Cerrar">Cancelar</button>
+                        <button type="submit" class="btn guardar">Guardar</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}

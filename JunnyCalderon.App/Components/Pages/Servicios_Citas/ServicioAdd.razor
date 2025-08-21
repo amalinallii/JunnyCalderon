@@ -1,0 +1,142 @@
+﻿@page "/AddServicio"
+
+<section class="formulario-lujo">
+    <h1 class="titulo-lujo">Agregar Servicio</h1>
+
+    <EditForm Model="NuevoServicio" OnValidSubmit="HandleValidSubmit" OnInvalidSubmit="HandleInvalidSubmit" class="formulario">
+        <DataAnnotationsValidator />
+
+        <div class="grid-lujo">
+
+            <div class="campo">
+                <label>Nombre</label>
+                <InputText class="input" @bind-Value="NuevoServicio.Nombre" />
+                <ValidationMessage For="@(() => NuevoServicio.Nombre)" />
+            </div>
+
+            <div class="campo">
+                <label>Descripción</label>
+                <InputText class="input" @bind-Value="NuevoServicio.Descripcion" />
+                <ValidationMessage For="@(() => NuevoServicio.Descripcion)" />
+            </div>
+
+            <div class="campo">
+                <label>Precio</label>
+                <InputNumber class="input" @bind-Value="NuevoServicio.PrecioUnitario" />
+                <ValidationMessage For="@(() => NuevoServicio.PrecioUnitario)" />
+            </div>
+
+            <div class="campo">
+                <label>Duración</label>
+                <input type="time" class="form-control" value="@TiempoTexto" @onchange="ActualizarTiempo" />
+                <ValidationMessage For="@(() => NuevoServicio.Tiempo)" />
+            </div>
+
+            <div class="campo-inline">
+                <InputCheckbox class="checkbox" @bind-Value="NuevoServicio.IsEnabled" />
+                <label>Estado: @(NuevoServicio.IsEnabled ? "Habilitado" : "Deshabilitado")</label>
+            </div>
+            <div class="campo">
+                <label>Color</label>
+                <select class="input" @bind="NuevoServicio.Color">
+                    @foreach (var color in ColoresDisponibles)
+                    {
+                        <option value="@color" style="background-color:@color; color: white;">
+                            @color
+                        </option>
+                    }
+                </select>
+                <div class="campo">
+                    <label>Color seleccionado</label>
+                    <div style="width: 40px; height: 20px; background-color:@NuevoServicio.Color; border: 1px solid #ccc;"></div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <hr />
+
+        <h2 class="subtitulo">Productos utilizados</h2>
+
+        <div class="grid-lujo">
+
+            <div class="campo">
+                <label>Selecciona productos</label>
+                <select multiple class="input" style="height:120px;" @onchange="OnProductosSeleccionadosChanged">
+                    @foreach (var prod in ProductosDisponibles)
+                    {
+                        <option value="@prod.Id">@prod.Nombre</option>
+                    }
+                </select>
+
+            </div>
+
+            <div >
+                <button type="button" class="btn eliminar" @onclick="AgregarProductosSeleccionados">Agregar productos</button>
+            </div>
+
+        </div>
+
+        
+            <table class="tabla-productos">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Detalle</th>
+                        <th>Cantidad usada</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for (int i = 0; i < ProductosAgregados.Count; i++)
+                    {
+                    
+                        var item = ProductosAgregados[i];
+                        var nombreProducto = ProductosDisponibles.FirstOrDefault(p => p.Id == item.ProductoId)?.Nombre ?? "Producto no encontrado";
+                        <tr>
+                            <td>@nombreProducto</td>
+
+                            <td>
+                                @if (item.Producto?.DetallesProducto != null && item.Producto.DetallesProducto.Any())
+                                {
+                                    <select class="input" @onchange="(e) => AsignarDetalle(item, e)">
+                                        <option value="">-- Seleccionar --</option>
+                                        @foreach (var detalle in item.Producto.DetallesProducto)
+                                        {
+                                            <option value="@detalle.Id" selected="@(item.DetalleProducto?.Id == detalle.Id)">
+                                                @detalle.Descripcion
+                                            </option>
+                                        }
+                                    </select>
+                                }
+                                else
+                                {
+                                    <span class="texto-claro">Sin detalles</span>
+                                }
+                            </td>
+
+                            <td>
+                                <InputNumber @bind-Value="item.CantidadUsada" class="input-cantidad" min="0.01" step="0.01" />
+                            </td>
+
+                            <td>
+                                <button type="button" class="btn rojo" @onclick="() => QuitarProductoAsync(item)">Quitar</button>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+       
+
+        
+
+        <div class="acciones">
+            <button type="submit" class="btn guardar">Guardar</button>
+            <button type="button" class="btn cancelar" @onclick="NavigateBack">Cancelar</button>
+        </div>
+    </EditForm>
+</section>
+

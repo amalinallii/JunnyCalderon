@@ -1,0 +1,257 @@
+﻿@page "/empleadoDetalle/{EmpleadoId:int}"
+@rendermode InteractiveServer
+
+@using JunnyCalderon.Shared.Enums;
+
+<h1 class="titulo-lujo">Detalle del Empleado</h1>
+
+@if (Empleado is null)
+{
+    <p>Cargando datos...</p>
+}
+else
+{
+    <section class="detalle-lujo">
+        <div class="detalle-imagen">
+            <div class="imagen-circular">
+                @if (Empleado.ImageName is not null)
+                {
+                    <img src="@Empleado.ImageName"
+                         class="employee-img rounded-circle img-fluid" />
+                }
+                else
+                {
+                    <img src="/images/user.png" alt="Empleado" />
+                }
+            </div>
+            <div class="acciones">
+                <button class="btn cancelar" @onclick="Volver">Regresar</button>
+                <button class="btn guardar" @onclick="@(() => Editar(Empleado.Id))">Editar</button>
+                <button class="btn eliminar" @onclick="EliminarEmpleado">Eliminar</button>
+            </div>
+        </div>
+
+        <div class="detalle-info">
+            <p><strong>Nombre:</strong> @Empleado.Nombre @Empleado.Apellidos</p>
+            <p><strong>Fecha de Nacimiento:</strong> @Empleado.FechaNac</p>
+            <p><strong>Cargo:</strong> @Empleado.Cargo</p>
+            <p><strong>Fecha de Ingreso:</strong> @Empleado.FechaEntrada</p>
+            <p><strong>Fecha de Salida:</strong> @Empleado.FechaSalida</p>
+            <p><strong>Sexo:</strong> @Empleado.Sexo</p>
+            <p><strong>Teléfono:</strong> @Empleado.Telefono</p>
+            <p><strong>Correo:</strong> @Empleado.Correo</p>
+            <p><strong>RFC:</strong> @Empleado.RFC</p>
+            <p><strong>Nota:</strong> @Empleado.Notas</p>
+            <p>
+                <strong>Estado:</strong>
+                @if (Empleado.IsEnabled)
+                {
+                    <span class="estado activo">Activo</span>
+                }
+                else
+                {
+                    <span class="estado inactivo">Inactivo</span>
+                }
+            </p>
+        </div>
+    </section>
+    <h3 class="mt-4">Citas Asignadas</h3>
+
+    @if (Citas is null)
+    {
+        <p>Cargando citas...</p>
+    }
+    else if (!Citas.Any())
+    {
+        <div class="alert alert-info">
+            Este empleado no tiene citas asignadas.
+        </div>
+    }
+    else
+    {
+        <div class="citas-container">
+            <div class="citas-card">
+                <div class="table-scroll-vertical">
+                    <table class="citas-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Hora</th>
+                                <th>Cliente</th>
+                                <th>Servicios</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var cita in Citas.OrderByDescending(c => c.Fecha))
+                            {
+                                <tr>
+                                    <td>@cita.Fecha.ToShortDateString()</td>
+                                    <td>@cita.Hora.ToString("hh\\:mm")</td>
+                                    <td>@cita.Cliente?.Nombre @cita.Cliente?.Apellidos</td>
+                                    <td>
+                                        @if (cita.Servicios.Any())
+                                        {
+                                            <ul class="servicios-list">
+                                                @foreach (var servicio in cita.Servicios)
+                                                {
+                                                    <li>@servicio.Servicio?.Nombre</li>
+                                                }
+                                            </ul>
+                                        }
+                                        else
+                                        {
+                                            <span class="no-services">Sin servicios</span>
+                                        }
+                                    </td>
+                                    <td class="total-amount">@cita.Total.ToString("C")</td>
+                                    <td>
+                                        <span class="status-badge @GetBadgeClass(cita.Estatus)">
+                                            @cita.Estatus
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    
+}
+}
+<style>
+    .citas-container {
+        margin: 2rem 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .table-scroll-vertical {
+        max-height: 500px; /* Altura máxima antes de aparecer el scroll */
+        overflow-y: auto; /* Scroll vertical */
+        overflow-x: hidden; /* No scroll horizontal */
+    }
+    /* Tarjeta contenedora con sombra y bordes redondeados */
+    .citas-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .citas-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+        }
+
+    /* Estilos de la tabla */
+    .citas-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+        .citas-table thead {
+            background: linear-gradient(135deg, #8B9A46 0%, #8f43b5 100%);
+            color: white;
+        }
+
+        .citas-table th {
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+            .citas-table th:first-child {
+                border-top-left-radius: 12px;
+            }
+
+            .citas-table th:last-child {
+                border-top-right-radius: 12px;
+            }
+
+        .citas-table tbody tr {
+            transition: background-color 0.2s ease;
+        }
+
+            .citas-table tbody tr:nth-child(even) {
+                background-color: #f8f9fa;
+            }
+
+            .citas-table tbody tr:hover {
+                background-color: #f1f3ff;
+            }
+
+        .citas-table td {
+            padding: 14px 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+    /* Estilos para la lista de servicios */
+    .servicios-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+        .servicios-list li {
+            padding: 4px 0;
+            font-size: 0.9rem;
+        }
+
+            .servicios-list li:not(:last-child) {
+                border-bottom: 1px dashed #e0e0e0;
+            }
+
+    .no-services {
+        color: #6c757d;
+        font-style: italic;
+        font-size: 0.9rem;
+    }
+
+    /* Estilos para el total */
+    .total-amount {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+
+    /* Badges de estado mejorados */
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Colores para los diferentes estados (ajusta según tu enum) */
+    .bg-cf {
+        background-color: #32b8b5;
+        color: white;
+    }
+
+    .bg-nocom {
+        background-color: #7229b3;
+        color: white;
+    }
+
+    .bg-can {
+        background-color: #96121f;
+        color: white;
+    }
+
+    .bg-com {
+        background-color: #8B9A46;
+        color: white;
+    }
+
+    .bg-secondary {
+        background-color: #7229b3;
+        color: white;
+    }
+</style>

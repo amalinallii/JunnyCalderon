@@ -1,0 +1,130 @@
+﻿@page "/productos"
+@rendermode InteractiveServer
+
+<div class="encabezado-empleados">
+    <div class="espacio-vacio"></div>
+
+    <h1 class="titulo-lujo">Productos</h1>
+
+    <button class="btn-nuevo-empleado" @onclick="AgregarProducto">
+        + Nuevo Producto
+    </button>
+</div>
+
+<div class="filtro-panel">
+    <div class="filtro-grid">
+
+        <div class="grupo-filtro">
+            <label for="producto">Producto:</label>
+            <select id="producto" @bind="ProductoIdSeleccionado" class="input-filtro">
+                <option value="">-- Selecciona --</option>
+                @foreach (var prod in Productos)
+                {
+                    <option value="@prod.Id">@prod.Nombre</option>
+                }
+            </select>
+        </div>
+
+        <div class="grupo-filtro">
+            <label for="categoria">Categoría:</label>
+            <select id="categoria" @bind="FiltroCategoriaIdString" class="input-filtro" disabled="@(CategoriasFiltradas.Count == 0)">
+                <option value="">Todas</option>
+                @foreach (var categoria in CategoriasFiltradas)
+                {
+                    <option value="@categoria.Id">@categoria.Nombre</option>
+                }
+            </select>
+        </div>
+
+        <div class="grupo-filtro">
+            <label for="marca">Marca:</label>
+            <select id="marca" @bind="FiltroMarcaIdString" class="input-filtro" disabled="@(MarcasFiltradas.Count == 0)">
+                <option value="">Todas</option>
+                @foreach (var marca in MarcasFiltradas)
+                {
+                    <option value="@marca.Id">@marca.Nombre</option>
+                }
+            </select>
+        </div>
+
+        <div class="grupo-filtro">
+            <label for="codigo">Código:</label>
+            <input id="codigo" type="text" @bind="FiltroCodigo" @bind:event="oninput" class="input-filtro" />
+        </div>
+
+        <div class="grupo-filtro">
+            <label for="descripcion">Descripción:</label>
+            <input id="descripcion" type="text" @bind="FiltroDescripcion" @bind:event="oninput" class="input-filtro" />
+        </div>
+
+    </div>
+</div>
+
+@if (DetallesFiltrados == null)
+{
+    <p>Cargando detalles...</p>
+}
+else if (!DetallesFiltrados.Any())
+{
+    <div class="alert-editorial">No hay detalles que coincidan con la búsqueda.</div>
+}
+else
+{
+    <table class="tabla-empleados">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Producto</th>
+                <th>Descripción</th>
+                <th>Existencia</th>
+                <th>Precio Público</th>
+               
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var detalle in DetallesFiltrados)
+            {
+                <tr>
+                    <td>@detalle.Codigo</td>
+                    <td>@detalle.Producto?.Nombre</td>
+                    <td>@detalle.Descripcion</td>
+                    <td>@detalle.CantidadTotal</td>
+                    <td>@detalle.PrecioPublico.ToString("C")</td>
+                    <td>
+                        <button class="btn-detalle" @onclick="() => VerDetalles(detalle)">Ver más</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (MostrarModal && DetalleSeleccionado != null)
+{
+    <div class="modal-fondo">
+        <div class="modal-detalles-producto">
+            <h2>Detalles del Producto</h2>
+
+            <p><strong>Código:</strong> @DetalleSeleccionado.Codigo</p>
+            <p><strong>Producto:</strong> @DetalleSeleccionado.Producto?.Nombre</p>
+            <p><strong>Descripción:</strong> @DetalleSeleccionado.Descripcion</p>
+            <p><strong>Categoría:</strong> @DetalleSeleccionado.Categoria?.Nombre</p>
+            <p><strong>Marca:</strong> @DetalleSeleccionado.Marca?.Nombre</p>
+            <p><strong>Unidad de medida:</strong> @DetalleSeleccionado.UnidadMedida</p>
+            <p><strong>Precio público:</strong> @DetalleSeleccionado.PrecioPublico.ToString("C")</p>
+            <p><strong>Precio de compra:</strong> @DetalleSeleccionado.PrecioCompra?.ToString("C")</p>
+            <p><strong>Existencia:</strong> @DetalleSeleccionado.CantidadTotal</p>
+
+            <div class="acciones">
+                <button class="btn guardar" @onclick="() => EditarDetalleProducto(DetalleSeleccionado.Id)">
+                    <i class="fas fa-edit"></i> Editar
+                </button>
+                <button class="btn eliminar" @onclick="EliminarDetalleProducto">
+                    <i class="fas fa-trash"></i> Eliminar
+                </button>
+                <button class="btn cancelar" @onclick="CerrarModal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+}
