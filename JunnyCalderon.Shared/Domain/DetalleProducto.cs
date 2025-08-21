@@ -19,7 +19,7 @@ namespace JunnyCalderon.Shared.Domain
         // Muchos DetalleProducto a 1 Producto (N:1)
         [Required(ErrorMessage = "Debes seleccionar un producto")]
         public int? ProductoId { get; set; }
-        public Producto Producto { get; set; } = null!;
+        public Producto? Producto { get; set; } 
 
         // Muchos DetalleProducto a 1 Marca (N:1)
         [ForeignKey("MarcaId")]
