@@ -1,0 +1,167 @@
+﻿@page "/reportes/compras"
+
+<h3>📦 Compras</h3>
+
+
+<div class="filtros">
+    <select @bind="ProveedorSeleccionadoId">
+        <option value="">-- Proveedor --</option>
+        @foreach (var p in Proveedores)
+        {
+            <option value="@p.Id">@p.Nombre</option>
+        }
+    </select>
+
+    <select value="@TipoFiltroFecha" @onchange="HandleTipoFiltroChange">
+        <option value="ninguno">Sin filtro de fecha</option>
+        <option value="dia">Día específico</option>
+        <option value="semana">Semana</option>
+        <option value="mes">Mes</option>
+    </select>
+
+    @if (TipoFiltroFecha == "dia")
+    {
+        <input type="date" @bind="FechaFiltro" />
+    }
+    else if (TipoFiltroFecha == "semana")
+    {
+        <input type="week" 
+               value="@SemanaFiltro" 
+               @onchange="@(e => { SemanaFiltro = e.Value?.ToString(); })" />
+    }
+    else if (TipoFiltroFecha == "mes")
+    {
+        <input type="month" 
+               value="@MesFiltroString" 
+               @onchange="@(e => { MesFiltroString = e.Value?.ToString(); })" />
+    }
+</div>
+
+
+<div class="tabla-container">
+    <table class="tabla-estilizada">
+        <thead>
+            <tr>
+                <th>No. compra</th>
+                <th>Proveedor</th>
+                <th>Fecha</th>
+                <th>Total</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (ComprasFiltradas.Any())
+            {
+                @foreach (var compra in ComprasFiltradas)
+                {
+                    <tr>
+                        <td>@compra.NoCompra</td>
+                        <td>@(compra.Proveedor?.Nombre ?? "Sin proveedor")</td>
+                        <td>@compra.FechaCompra.ToString("dd/MM/yyyy")</td>
+                        <td>@compra.Detalle.Sum(d => d.Total).ToString("C")</td>
+                        <td>
+                            <a href="@($"/compraDetalle/{compra.Id}")" class="btn-detalle">
+                                Ver más
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" class="sin-datos">No hay compras registradas</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+   </div>
+<div class="grafica-container">
+    <div class="chart-scroll-container">
+        <div class="chart-bars">
+            @if (DatosGrafica.Any())
+            {
+                @foreach (var item in DatosGrafica)
+                {
+                    <div class="bar-item">
+                        <div class="bar"
+                             style="height: @(item.Valor / Escala)px;
+                                    background-color: #666;">
+                            <!-- Color gris  -->
+                        </div>
+                        <span class="label">@item.Etiqueta</span>
+                        <span class="value">@item.Valor.ToString("C")</span>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="sin-datos">No hay compras registradas</p>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Contenedor principal */
+  .grafica-container {
+        margin: 2rem auto;
+        max-width: 1200px;
+        padding: 1rem;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        overflow: hidden; /* Oculta el scroll exterior */
+    }
+
+    /* Contenedor de scroll */
+    .chart-scroll-container {
+        overflow-x: auto;
+        padding-bottom: 15px; /* Espacio para el scroll */
+    }
+
+    /* Barras (ahora con ancho mínimo) */
+    .chart-bars {
+        display: flex;
+        align-items: flex-end;
+        height: 300px;
+        gap: 4px; /* Espacio reducido entre barras */
+        padding: 20px 10px;
+        min-width: max-content; /* Fuerza el overflow */
+    }
+
+    .bar-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 40px; /* Ancho mínimo por barra */
+    }
+
+    .bar {
+        width: 35px; /* Ancho reducido */
+        background-color: #666;
+        border-radius: 3px 3px 0 0;
+        transition: height 0.3s ease;
+    }
+
+    .label {
+        margin-top: 8px;
+        font-size: 0.8rem; /* Tamaño reducido */
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .value {
+        margin-top: 4px;
+        font-weight: bold;
+        font-size: 0.7rem; /* Tamaño reducido */
+    }
+
+    .sin-datos {
+        text-align: center;
+        color: #666;
+        margin: 2rem 0;
+        width: 100%;
+    }
+</style>

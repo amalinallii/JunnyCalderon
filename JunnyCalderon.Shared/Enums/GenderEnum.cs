@@ -12,4 +12,5 @@ namespace JunnyCalderon.Shared.Enums
         Hombre = 1,
         Mujer = 2
     }
+  
 }

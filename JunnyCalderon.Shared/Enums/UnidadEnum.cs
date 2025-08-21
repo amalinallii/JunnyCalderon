@@ -11,6 +11,6 @@ namespace JunnyCalderon.Shared.Enums
         Unidad = 0,
         Mililitro = 1,
         Gramo = 2,
-        Porcion = 3
+        Porción = 3
     }
 }

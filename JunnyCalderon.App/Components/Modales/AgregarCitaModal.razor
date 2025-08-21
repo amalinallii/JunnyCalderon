@@ -1,0 +1,18 @@
+﻿@using System.Globalization
+@if (Visible)
+{
+    <div class="modal-flotante-overlay">
+        <div class="modal-flotante-container">
+            <div class="modal-flotante-header">
+                <h3>Agendar Cita</h3>
+                <button type="button" class="modal-flotante-close" @onclick="() => OnClose.InvokeAsync()">×</button>
+            </div>
+
+            <p>@Fecha.ToString("dddd dd MMMM, HH:mm", new CultureInfo("es-MX"))</p>
+
+            <div class="modal-flotante-footer">
+                <button class="btn guardar" @onclick="Agendar">Agregar</button>
+            </div>
+        </div>
+    </div>
+}

@@ -17,7 +17,9 @@ namespace JunnyCalderon.Shared.Domain
         // Muchos ServicioProducto a 1 Producto (N:1)
         public int ProductoId { get; set; }
         public Producto Producto { get; set; } = null!;
-
-        public decimal CantidadUsada { get; set; }
+        public int? DetalleProductoId { get; set; }
+        public DetalleProducto? DetalleProducto { get; set; }
+        public decimal? CantidadUsada { get; set; }
+       
     }
 }

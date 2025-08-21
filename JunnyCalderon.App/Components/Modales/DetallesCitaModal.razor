@@ -1,0 +1,30 @@
+﻿@if (Visible && Cita != null)
+{
+    <div class="modal-flotante-overlay">
+        <div class="modal-flotante-container">
+            <div class="modal-flotante-header">
+                <h3>Detalles</h3>
+                <button type="button" class="modal-flotante-close" @onclick="() => OnClose.InvokeAsync()">×</button>
+            </div>
+            <p><strong>Cliente:</strong> @Cita.Cliente.Nombre @Cita.Cliente.Apellidos</p>
+            <p><strong>Hora:</strong> @Cita.Hora.ToString()</p>
+            @if (Cita.Servicios != null && Cita.Servicios.Any())
+            {
+                <div class="servicios-asociados">
+                    <strong>Servicios:</strong>
+                    <ul>
+                        @foreach (var citaServicio in Cita.Servicios)
+                        {
+                            <li>@citaServicio.Servicio.Nombre </li>
+                        }
+                    </ul>
+                </div>
+            }
+            <p><strong>Estado:</strong> @Cita.Estatus</p>
+            <div class="acciones">
+                <button class="btn guardar" @onclick="EditarCita">Editar</button>
+            </div>
+        </div>
+    </div>
+}
+

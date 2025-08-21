@@ -1,0 +1,46 @@
+﻿@page "/reportes"
+
+<div class="reportes-layout">
+   
+    <aside class="sidebar">
+      
+        <ul>
+            <li @onclick='() => CambiarSeccion("compras")' class="@GetClaseMenu("compras")">
+                📦 Compras
+            </li>
+            <li @onclick='() => CambiarSeccion("ventas")' class="@GetClaseMenu("ventas")">
+                💰 Ventas
+            </li>
+            <li @onclick='() => CambiarSeccion("lista")' class="@GetClaseMenu("lista")">
+                📝 Lista de productos por comprar
+            </li>
+            <li @onclick='() => CambiarSeccion("general")' class="@GetClaseMenu("general")">
+                📊 Reporte general
+            </li>
+
+
+        </ul>
+    </aside>
+
+  
+    <main class="contenido">
+        @if (SeccionActiva == "compras")
+        {
+            <ComprasReporte />
+        }
+        else if (SeccionActiva == "ventas")
+        {
+            <VentasReporte />
+        }
+        else if (SeccionActiva == "lista")
+        {
+            <ListaProductosReporte />
+        }
+        else if (SeccionActiva == "general")
+        {
+            <ReporteGeneral />
+        }
+    </main>
+</div>
+
+

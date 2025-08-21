@@ -1,0 +1,40 @@
+﻿@page "/servicios"
+
+<div class="encabezado-empleados">
+    <div class="espacio-vacio"></div>
+
+    <h1 class="titulo-lujo">Servicios</h1>
+
+    <button class="btn-nuevo-empleado" @onclick="AgregarServicio">
+        + Nuevo Servicio
+    </button>
+</div>
+@if (Servicios == null)
+{
+    <p class="texto-claro">Cargando servicios...</p>
+}
+else if (!Servicios.Any())
+{
+    <p class="texto-claro">No hay servicios registrados.</p>
+}
+else
+{
+    <div class="grid-servicios">
+        @foreach (var servicio in Servicios)
+        {
+            <div class="card-servicio">
+                <div class="contenido-card">
+                    <h3 class="nombre">@servicio.Nombre</h3>
+                    <p class="descripcion">@servicio.Descripcion</p>
+                    <p><strong>Precio:</strong> $@servicio.PrecioUnitario.ToString("0.00")</p>
+                    <p><strong>Duración:</strong> @servicio.Tiempo.ToString(@"hh\:mm")</p>
+                    <p><strong>Estado:</strong> @(servicio.IsEnabled ? "Habilitado" : "Deshabilitado")</p>
+                </div>
+
+                <div class="acciones-card">
+                    <button class="btn editar" @onclick="@(() => EditarServicio(servicio.Id))">Editar</button>
+                </div>
+            </div>
+        }
+    </div>
+}

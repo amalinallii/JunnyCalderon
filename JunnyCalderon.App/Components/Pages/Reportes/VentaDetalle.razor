@@ -1,0 +1,107 @@
+﻿@page "/ventaDetalle/{VentaId:int}"
+@rendermode InteractiveServer
+
+@using JunnyCalderon.Shared.Domain
+@using JunnyCalderon.Shared.Enums;
+
+<h1 class="compra-productos-title">Detalle de Venta #@Venta?.NoVenta</h1>
+
+@if (Venta is null)
+{
+    <p>Cargando datos...</p>
+}
+else
+{
+    <section class="detalle-compra-container">
+        <div class="compra-info-header">
+            <span><strong>Cliente:</strong> @Venta.Cliente?.Nombre </span>
+            <span><strong>Empleado:</strong> @Venta.Empleado?.Nombre</span>
+            <span><strong>Fecha:</strong> @Venta.Fecha.ToString("dd/MM/yyyy HH:mm")</span>
+            <span><strong>Total:</strong> @Venta.Total.ToString("C")</span>
+            <span><strong>Método Pago:</strong> @Venta.MetodoPago</span>
+            @if (Venta.CitaId.HasValue)
+            {
+                <span><strong>Cita asociada:</strong> #@Venta.CitaId</span>
+            }
+        </div>
+
+       
+        <div class="compra-productos-section">
+            <h3>Productos Vendidos</h3>
+            <table class="compra-productos-table">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Descripción</th>
+                        <th>Cantidad</th>
+                        <th>Precio Unitario</th>
+                        <th>Descuento</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Venta.Productos ?? Enumerable.Empty<DetalleVentaProducto>())
+                    {
+                        <tr>
+                            <td>@GetProductoName(item)</td>
+                            <td>@GetProductoDescription(item)</td>
+                            <td>@item.Cantidad</td>
+                            <td>@item.PrecioUnitario.ToString("C")</td>
+                            <td>@item.DescuentoPorcentaje  %</td>
+                            <td>@item.Subtotal.ToString("C")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+       
+        <div class="compra-productos-section">
+            <h3>Servicios</h3>
+            <table class="compra-productos-table">
+                <thead>
+                    <tr>
+                        <th>Servicio</th>
+                        <th>Descripción</th>
+                        <th>Precio</th>
+                        <th>Productos utilizados</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var servicio in Venta.Servicios ?? Enumerable.Empty<DetalleVentaServicio>())
+                    {
+                        <tr>
+                            <td>@servicio.Servicio?.Nombre</td>
+                            <td>@servicio.Servicio?.Descripcion</td>
+                            <td>@servicio.Subtotal.ToString("C")</td>
+                            <td>
+                                @if (servicio.Servicio?.Productos?.Any() ?? false)
+                                {
+                                    <ul class="productos-servicio">
+                                        @foreach (var prod in servicio.Servicio.Productos)
+                                        {
+                                            <li>
+                                                @prod.Producto?.Nombre -
+                                                @prod.DetalleProducto?.Descripcion
+                                                (@(prod.CantidadUsada?.ToString() ?? "0") )
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                                else
+                                {
+                                    <span>No se utilizaron productos</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="compra-actions">
+            <button class="boton-agregar-fila" @onclick="Volver">Regresar</button>
+           
+        </div>
+    </section>
+}

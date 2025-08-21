@@ -1,0 +1,280 @@
+﻿@page "/clienteDetalle/{ClienteId:int}"
+@rendermode InteractiveServer
+
+@using JunnyCalderon.App.Components.Modales
+@using JunnyCalderon.Shared.Domain
+
+<h1 class="titulo-lujo">Detalle del Cliente</h1>
+
+@if (Cliente is null)
+{
+    <p>Cargando datos del cliente...</p>
+}
+else
+{
+    <section class="detalle-lujo">
+        <div class="detalle-imagen">
+            <div class="imagen-circular">
+                @if (Cliente.ImageName is not null)
+                {
+                    <img src="@Cliente.ImageName"
+                         class="employee-img rounded-circle img-fluid" />
+                }
+                else
+                {
+                    <img src="/images/user.png" alt="Cliente" />
+                }
+            </div>
+            <div class="acciones">
+                <button class="btn cancelar" @onclick="Volver">Regresar</button>
+                <button class="btn guardar" @onclick="@(() => Editar(Cliente.Id))">Editar</button>
+                <button class="btn eliminar" @onclick="EliminarCliente">Eliminar</button>
+            </div>
+        </div>
+
+        <div class="detalle-info">
+            <p><strong>Nombre:</strong> @Cliente.Nombre @Cliente.Apellidos</p>
+            <p><strong>Fecha de Nacimiento:</strong> @Cliente.FechaNac</p>
+            <p><strong>Sexo:</strong> @Cliente.Sexo</p>
+            <p><strong>Teléfono:</strong> @Cliente.Telefono</p>
+            <p><strong>Correo:</strong> @Cliente.Correo</p>
+            <p><strong>RFC:</strong> @Cliente.RFC</p>
+            <p><strong>Nota:</strong> @Cliente.Nota</p>
+            <p>
+                <strong>Estado:</strong>
+                @if (Cliente.IsEnable)
+                {
+                    <span class="estado activo">Activo</span>
+                }
+                else
+                {
+                    <span class="estado inactivo">Inactivo</span>
+                }
+            </p>
+        </div>
+    </section>
+
+    <h3 class="mt-4">Historial de Citas</h3>
+
+    @if (Citas is null)
+    {
+        <p>Cargando citas...</p>
+    }
+    else if (!Citas.Any())
+    {
+        <div class="alert alert-info">
+            Este cliente no tiene citas registradas.
+        </div>
+    }
+    else
+    {
+        <div class="citas-container">
+            <div class="citas-card">
+                <div class="table-scroll-vertical">
+                <table class="citas-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Servicios</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                                <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                            @foreach (var cita in Citas.OrderByDescending(c => c.Fecha))
+                            {
+                                <tr>
+                                    <td>@cita.Fecha.ToShortDateString()</td>
+                                    <td>@cita.Hora.ToString("hh\\:mm")</td>
+                                    <td>
+                                        @if (cita.Servicios.Any())
+                                        {
+                                            <ul class="servicios-list">
+                                                @foreach (var servicio in cita.Servicios.Take(2))
+                                                {
+                                                    <li>@servicio.Servicio?.Nombre</li>
+                                                }
+                                                @if (cita.Servicios.Count > 2)
+                                                {
+                                                    <li>+ @(cita.Servicios.Count - 2) más</li>
+                                                }
+                                            </ul>
+                                        }
+                                        else
+                                        {
+                                            <span class="no-services">Sin servicios</span>
+                                        }
+                                    </td>
+                                    <td class="total-amount">@cita.Total.ToString("C")</td>
+                                    <td>
+                                        <span class="status-badge @GetBadgeClass(cita.Estatus)">
+                                            @cita.Estatus
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="btn-vermas" @onclick="@(() => ShowCitaDetails(cita))">
+                                            👁️ Ver más
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    }
+}
+<DetallesCompletosCitaModal 
+    Cita="@CitaSeleccionada" 
+    IsVisible="@MostrarModal" 
+    OnClose="@HideCitaDetails" />
+
+ <style>
+    .citas-container {
+        margin: 2rem 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .table-scroll-vertical {
+        max-height: 500px; 
+        overflow-y: auto; 
+        overflow-x: hidden; 
+    }
+    /* Tarjeta contenedora con sombra y bordes redondeados */
+    .citas-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .citas-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+        }
+
+    /* Estilos de la tabla */
+    .citas-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+        .citas-table thead {
+            background: linear-gradient(135deg, #8B9A46 0%, #8f43b5 100%);
+            color: white;
+        }
+
+        .citas-table th {
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+            .citas-table th:first-child {
+                border-top-left-radius: 12px;
+            }
+
+            .citas-table th:last-child {
+                border-top-right-radius: 12px;
+            }
+
+        .citas-table tbody tr {
+            transition: background-color 0.2s ease;
+        }
+
+            .citas-table tbody tr:nth-child(even) {
+                background-color: #f8f9fa;
+            }
+
+            .citas-table tbody tr:hover {
+                background-color: #f1f3ff;
+            }
+
+        .citas-table td {
+            padding: 14px 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+    /* Estilos para la lista de servicios */
+    .servicios-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+        .servicios-list li {
+            padding: 4px 0;
+            font-size: 0.9rem;
+        }
+
+            .servicios-list li:not(:last-child) {
+                border-bottom: 1px dashed #e0e0e0;
+            }
+
+    .no-services {
+        color: #6c757d;
+        font-style: italic;
+        font-size: 0.9rem;
+    }
+
+    /* Estilos para el total */
+    .total-amount {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+
+    /* Badges de estado mejorados */
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Colores para los diferentes estados  */
+    .bg-cf {
+        background-color: #32b8b5;
+        color: white;
+    }
+
+    .bg-nocom {
+        background-color: #7229b3;
+        color: white;
+    }
+
+    .bg-can {
+        background-color: #96121f;
+        color: white;
+    }
+
+    .bg-com {
+        background-color: #8B9A46;
+        color: white;
+    }
+
+    .bg-secondary {
+        background-color: #7229b3;
+        color: white;
+    }
+
+    .btn-vermas {
+       
+        background-color: transparent;
+        color: black;
+        padding: 0.5rem 1.2rem;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+</style>

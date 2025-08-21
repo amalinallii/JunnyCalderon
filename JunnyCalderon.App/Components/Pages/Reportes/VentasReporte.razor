@@ -1,0 +1,190 @@
+﻿@page "/reportes/ventas"
+
+<h3>📊 Ventas por Día</h3>
+
+
+<div class="filtros">
+    <select @bind="EmpleadoSeleccionadoId" class="form-control">
+        <option value="">-- Empleado --</option>
+        @foreach (var e in Empleados)
+        {
+            <option value="@e.Id">@e.Nombre</option>
+        }
+    </select>
+
+    <select value="@TipoFiltroFecha" @onchange="HandleTipoFiltroChange" class="form-control">
+        <option value="ninguno">Sin filtro de fecha</option>
+        <option value="dia">Día específico</option>
+        <option value="semana">Semana</option>
+        <option value="mes">Mes</option>
+    </select>
+
+    @if (TipoFiltroFecha == "dia")
+    {
+        <input type="date" @bind="FechaFiltro" class="form-control" />
+    }
+    else if (TipoFiltroFecha == "semana")
+    {
+        <input type="week" 
+               value="@SemanaFiltro" 
+               @onchange="@(e => { SemanaFiltro = e.Value?.ToString(); })"
+               class="form-control" />
+    }
+    else if (TipoFiltroFecha == "mes")
+    {
+        <input type="month" 
+               value="@MesFiltroString" 
+               @onchange="@(e => { MesFiltroString = e.Value?.ToString(); })"
+               class="form-control" />
+    }
+
+   
+</div>
+
+
+
+<div class="resumen">
+    <div class="resumen-item">
+        <span class="resumen-label">Total Ventas:</span>
+        <span class="resumen-valor">@VentasFiltradas.Sum(v => v.Total).ToString("C")</span>
+    </div>
+    
+</div>
+
+
+<div class="tabla-container">
+    <table class="tabla-estilizada">
+        <thead>
+            <tr>
+                <th>No. Venta</th>
+                <th>Empleado</th>
+                <th>Fecha</th>
+                <th>Total</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (VentasFiltradas.Any())
+            {
+                @foreach (var venta in VentasFiltradas.OrderByDescending(v => v.Fecha))
+                {
+                    <tr>
+                        <td>@venta.NoVenta</td>
+                        <td>@(venta.Empleado?.Nombre ?? "N/A")</td>
+                        <td>@venta.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@venta.Total.ToString("C")</td>
+                        <td>
+                            <a href="@($"/ventaDetalle/{venta.Id}")" class="btn-detalle">
+                                Ver más
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="7" class="sin-datos">No hay ventas registradas</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Gráfica  -->
+<div class="grafica-container">
+    <h4>Ventas por Día</h4>
+    <div class="chart-container">
+        <div class="chart-bars">
+            @if (VentasPorDia.Any())
+            {
+                @foreach (var dia in VentasPorDia)
+                {
+                    <div class="bar-item">
+                        <div class="bar"
+                             style="height: @(dia.Total / Escala)px;
+                                    background-color: @dia.Color;">
+                        </div>
+                        <span class="label">@dia.Fecha.ToString("dd/MM")</span>
+                        <span class="value">@dia.Total.ToString("C")</span>
+                    </div>
+                }
+            }
+            else
+            {
+                
+                @for (int i = 0; i < 7; i++)
+                {
+                    <div class="bar-item">
+                        <div class="bar" style="height: 0px; background-color: #e9ecef;"></div>
+                        <span class="label">@DateTime.Today.AddDays(-6 + i).ToString("dd/MM")</span>
+                        <span class="value">$0</span>
+                    </div>
+                }
+                <div class="no-data-message">
+                    No hay datos de ventas para el período seleccionado
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+
+<style>
+    
+
+  
+
+    /* Estilos de gráfica */
+    .grafica-container {
+        margin: 3rem 0;
+        padding: 1.5rem;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .grafica-container h4 {
+        margin-bottom: 1.5rem;
+        color: #343a40;
+    }
+
+    .chart-container {
+        overflow-x: auto;
+        padding-bottom: 1rem;
+    }
+
+    .chart-bars {
+        display: flex;
+        align-items: flex-end;
+        height: 300px;
+        gap: 1rem;
+        padding: 1rem 0;
+    }
+
+    .bar-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 60px;
+    }
+
+    .bar {
+        width: 50px;
+        background-color: #4e73df;
+        border-radius: 4px 4px 0 0;
+        transition: height 0.3s ease;
+    }
+
+    .label {
+        margin-top: 0.5rem;
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+
+    .value {
+        margin-top: 0.25rem;
+        font-size: 0.75rem;
+        font-weight: bold;
+    }
+</style>

@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace JunnyCalderon.App.Migrations
 {
     [DbContext(typeof(JunnyCalderonDbContext))]
-    [Migration("20250702200948_Initial")]
+    [Migration("20250821161217_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -34,17 +34,18 @@ namespace JunnyCalderon.App.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Descripcion")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsEnabled")
-                        .HasColumnType("bit");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("ProductoId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("ProductoId");
 
                     b.ToTable("Categorias");
                 });
@@ -57,12 +58,16 @@ namespace JunnyCalderon.App.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("ClienteId")
+                    b.Property<int?>("ClienteId")
+                        .IsRequired()
                         .HasColumnType("int");
 
                     b.Property<string>("Comentario")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("EmpleadoId")
+                        .IsRequired()
+                        .HasColumnType("int");
 
                     b.Property<int>("Estatus")
                         .HasColumnType("int");
@@ -70,8 +75,8 @@ namespace JunnyCalderon.App.Migrations
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime?>("ProxFecha")
-                        .HasColumnType("datetime2");
+                    b.Property<TimeOnly>("Hora")
+                        .HasColumnType("time");
 
                     b.Property<decimal>("Total")
                         .HasColumnType("decimal(18,2)");
@@ -79,6 +84,8 @@ namespace JunnyCalderon.App.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ClienteId");
+
+                    b.HasIndex("EmpleadoId");
 
                     b.ToTable("Citas");
                 });
@@ -94,16 +101,63 @@ namespace JunnyCalderon.App.Migrations
                     b.Property<int>("CitaId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("EmpleadoId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PrecioUnitario")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("ServicioId")
                         .HasColumnType("int");
+
+                    b.Property<int?>("ServicioId1")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CitaId");
 
+                    b.HasIndex("EmpleadoId");
+
                     b.HasIndex("ServicioId");
 
+                    b.HasIndex("ServicioId1");
+
                     b.ToTable("CitaServicios");
+                });
+
+            modelBuilder.Entity("JunnyCalderon.Shared.Domain.CitaServicioProducto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("CantidadUsada")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("CitaServicioId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DetalleProductoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CitaServicioId");
+
+                    b.HasIndex("DetalleProductoId");
+
+                    b.HasIndex("ProductoId");
+
+                    b.ToTable("CitaServicioProductos");
                 });
 
             modelBuilder.Entity("JunnyCalderon.Shared.Domain.Cliente", b =>
@@ -119,7 +173,12 @@ namespace JunnyCalderon.App.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Correo")
-                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly?>("FechaNac")
+                        .HasColumnType("date");
+
+                    b.Property<string>("ImageName")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsEnable")
@@ -139,7 +198,6 @@ namespace JunnyCalderon.App.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Telefono")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -158,11 +216,11 @@ namespace JunnyCalderon.App.Migrations
                     b.Property<DateTime>("FechaCompra")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("NoCompra")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("NoCompra")
+                        .HasColumnType("int");
 
-                    b.Property<int>("ProveedorId")
+                    b.Property<int?>("ProveedorId")
+                        .IsRequired()
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -170,6 +228,57 @@ namespace JunnyCalderon.App.Migrations
                     b.HasIndex("ProveedorId");
 
                     b.ToTable("ComprasProveedor");
+                });
+
+            modelBuilder.Entity("JunnyCalderon.Shared.Domain.CorteCaja", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Diferencia")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("EmpleadoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaFin")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaInicio")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("MontoIngresado")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("MontoInicial")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("NoCorte")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notas")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("TotalEfectivo")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalTransferencia")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalVentas")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmpleadoId");
+
+                    b.ToTable("CortesCaja");
                 });
 
             modelBuilder.Entity("JunnyCalderon.Shared.Domain.DetalleCompra", b =>
@@ -186,21 +295,31 @@ namespace JunnyCalderon.App.Migrations
                     b.Property<int>("CompraProveedorId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("DetalleProductoId")
+                        .IsRequired()
+                        .HasColumnType("int");
+
                     b.Property<int>("IdCompra")
                         .HasColumnType("int");
 
                     b.Property<decimal>("PrecioUnitario")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("ProductoId")
+                    b.Property<int?>("ProductoId")
+                        .IsRequired()
                         .HasColumnType("int");
 
                     b.Property<decimal>("Subtotal")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal>("Total")
+                        .HasColumnType("decimal(18,2)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CompraProveedorId");
+
+                    b.HasIndex("DetalleProductoId");
 
                     b.HasIndex("ProductoId");
 
@@ -218,22 +337,41 @@ namespace JunnyCalderon.App.Migrations
                     b.Property<decimal>("CantidadTotal")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("MarcaId")
+                    b.Property<int?>("CategoriaId")
+                        .IsRequired()
                         .HasColumnType("int");
 
-                    b.Property<decimal>("PrecioCompra")
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("MarcaId")
+                        .IsRequired()
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("PrecioCompra")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("PrecioPublico")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("ProductoId")
+                    b.Property<int?>("ProductoId")
+                        .IsRequired()
+                        .HasColumnType("int");
+
+                    b.Property<int?>("StockMinimo")
                         .HasColumnType("int");
 
                     b.Property<int>("UnidadMedida")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId");
 
                     b.HasIndex("MarcaId");
 
@@ -242,7 +380,7 @@ namespace JunnyCalderon.App.Migrations
                     b.ToTable("DetallesProducto");
                 });
 
-            modelBuilder.Entity("JunnyCalderon.Shared.Domain.DetalleVenta", b =>
+            modelBuilder.Entity("JunnyCalderon.Shared.Domain.DetalleVentaProducto", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -250,16 +388,16 @@ namespace JunnyCalderon.App.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("Cantidad")
-                        .HasColumnType("int");
+                    b.Property<decimal>("Cantidad")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("DescuentoPorcentaje")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("PrecioUnitario")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int?>("ProductoId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("ServicioId")
+                    b.Property<int>("ProductoDetalleId")
                         .HasColumnType("int");
 
                     b.Property<decimal>("Subtotal")
@@ -270,13 +408,40 @@ namespace JunnyCalderon.App.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProductoId");
+                    b.HasIndex("ProductoDetalleId");
+
+                    b.HasIndex("VentaId");
+
+                    b.ToTable("DetallesVentaProducto");
+                });
+
+            modelBuilder.Entity("JunnyCalderon.Shared.Domain.DetalleVentaServicio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("PrecioUnitario")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("ServicioId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("VentaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("ServicioId");
 
                     b.HasIndex("VentaId");
 
-                    b.ToTable("DetallesVenta");
+                    b.ToTable("DetallesVentaServicio");
                 });
 
             modelBuilder.Entity("JunnyCalderon.Shared.Domain.Empleado", b =>
@@ -287,6 +452,10 @@ namespace JunnyCalderon.App.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Apellidos")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("Cargo")
                         .HasColumnType("int");
 
@@ -294,11 +463,26 @@ namespace JunnyCalderon.App.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateOnly?>("FechaEntrada")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("FechaNac")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("FechaSalida")
+                        .HasColumnType("date");
+
+                    b.Property<string>("ImageName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsEnabled")
                         .HasColumnType("bit");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Notas")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RFC")
@@ -325,14 +509,18 @@ namespace JunnyCalderon.App.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Descripcion")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("ProductoId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("ProductoId");
 
                     b.ToTable("Marcas");
                 });
@@ -345,19 +533,11 @@ namespace JunnyCalderon.App.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("CategoriaId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("StockMinimo")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
-
-                    b.HasIndex("CategoriaId");
 
                     b.ToTable("Productos");
                 });
@@ -371,11 +551,12 @@ namespace JunnyCalderon.App.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Correo")
-                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Descripcion")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Direccion")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsEnabled")
@@ -402,12 +583,20 @@ namespace JunnyCalderon.App.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Descripcion")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsEnabled")
                         .HasColumnType("bit");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("PrecioUnitario")
                         .HasColumnType("decimal(18,2)");
@@ -428,8 +617,11 @@ namespace JunnyCalderon.App.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<decimal>("CantidadUsada")
+                    b.Property<decimal?>("CantidadUsada")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("DetalleProductoId")
+                        .HasColumnType("int");
 
                     b.Property<int>("ProductoId")
                         .HasColumnType("int");
@@ -438,6 +630,8 @@ namespace JunnyCalderon.App.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DetalleProductoId");
 
                     b.HasIndex("ProductoId");
 
@@ -487,14 +681,19 @@ namespace JunnyCalderon.App.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("CitaId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("ClienteId")
                         .HasColumnType("int");
 
                     b.Property<string>("Comentario")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("EmpleadoId")
+                    b.Property<int?>("CorteCajaId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("EmpleadoId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("Fecha")
@@ -503,9 +702,8 @@ namespace JunnyCalderon.App.Migrations
                     b.Property<int>("MetodoPago")
                         .HasColumnType("int");
 
-                    b.Property<string>("NoVenta")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("NoVenta")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("Total")
                         .HasColumnType("decimal(18,2)");
@@ -514,9 +712,22 @@ namespace JunnyCalderon.App.Migrations
 
                     b.HasIndex("ClienteId");
 
+                    b.HasIndex("CorteCajaId");
+
                     b.HasIndex("EmpleadoId");
 
                     b.ToTable("Ventas");
+                });
+
+            modelBuilder.Entity("JunnyCalderon.Shared.Domain.Categoria", b =>
+                {
+                    b.HasOne("JunnyCalderon.Shared.Domain.Producto", "Producto")
+                        .WithMany("Categorias")
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Producto");
                 });
 
             modelBuilder.Entity("JunnyCalderon.Shared.Domain.Cita", b =>
@@ -527,7 +738,15 @@ namespace JunnyCalderon.App.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("JunnyCalderon.Shared.Domain.Empleado", "Empleado")
+                        .WithMany()
+                        .HasForeignKey("EmpleadoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Cliente");
+
+                    b.Navigation("Empleado");
                 });
 
             modelBuilder.Entity("JunnyCalderon.Shared.Domain.CitaServicio", b =>
@@ -538,15 +757,48 @@ namespace JunnyCalderon.App.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("JunnyCalderon.Shared.Domain.Servicio", "Servicio")
+                    b.HasOne("JunnyCalderon.Shared.Domain.Empleado", null)
                         .WithMany("CitasServicios")
+                        .HasForeignKey("EmpleadoId");
+
+                    b.HasOne("JunnyCalderon.Shared.Domain.Servicio", "Servicio")
+                        .WithMany()
                         .HasForeignKey("ServicioId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("JunnyCalderon.Shared.Domain.Servicio", null)
+                        .WithMany("CitasServicios")
+                        .HasForeignKey("ServicioId1");
+
                     b.Navigation("Cita");
 
                     b.Navigation("Servicio");
+                });
+
+            modelBuilder.Entity("JunnyCalderon.Shared.Domain.CitaServicioProducto", b =>
+                {
+                    b.HasOne("JunnyCalderon.Shared.Domain.CitaServicio", "CitaServicio")
+                        .WithMany("Productos")
+                        .HasForeignKey("CitaServicioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("JunnyCalderon.Shared.Domain.DetalleProducto", "DetalleProducto")
+                        .WithMany()
+                        .HasForeignKey("DetalleProductoId");
+
+                    b.HasOne("JunnyCalderon.Shared.Domain.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CitaServicio");
+
+                    b.Navigation("DetalleProducto");
+
+                    b.Navigation("Producto");
                 });
 
             modelBuilder.Entity("JunnyCalderon.Shared.Domain.CompraProveedor", b =>
@@ -560,12 +812,27 @@ namespace JunnyCalderon.App.Migrations
                     b.Navigation("Proveedor");
                 });
 
+            modelBuilder.Entity("JunnyCalderon.Shared.Domain.CorteCaja", b =>
+                {
+                    b.HasOne("JunnyCalderon.Shared.Domain.Empleado", "Empleado")
+                        .WithMany()
+                        .HasForeignKey("EmpleadoId");
+
+                    b.Navigation("Empleado");
+                });
+
             modelBuilder.Entity("JunnyCalderon.Shared.Domain.DetalleCompra", b =>
                 {
                     b.HasOne("JunnyCalderon.Shared.Domain.CompraProveedor", "CompraProveedor")
                         .WithMany("Detalle")
                         .HasForeignKey("CompraProveedorId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("JunnyCalderon.Shared.Domain.DetalleProducto", "DetalleProducto")
+                        .WithMany()
+                        .HasForeignKey("DetalleProductoId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("JunnyCalderon.Shared.Domain.Producto", "Producto")
@@ -576,64 +843,94 @@ namespace JunnyCalderon.App.Migrations
 
                     b.Navigation("CompraProveedor");
 
+                    b.Navigation("DetalleProducto");
+
                     b.Navigation("Producto");
                 });
 
             modelBuilder.Entity("JunnyCalderon.Shared.Domain.DetalleProducto", b =>
                 {
+                    b.HasOne("JunnyCalderon.Shared.Domain.Categoria", "Categoria")
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("JunnyCalderon.Shared.Domain.Marca", "Marca")
                         .WithMany()
                         .HasForeignKey("MarcaId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("JunnyCalderon.Shared.Domain.Producto", "Producto")
                         .WithMany("DetallesProducto")
                         .HasForeignKey("ProductoId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientNoAction)
                         .IsRequired();
+
+                    b.Navigation("Categoria");
 
                     b.Navigation("Marca");
 
                     b.Navigation("Producto");
                 });
 
-            modelBuilder.Entity("JunnyCalderon.Shared.Domain.DetalleVenta", b =>
+            modelBuilder.Entity("JunnyCalderon.Shared.Domain.DetalleVentaProducto", b =>
                 {
-                    b.HasOne("JunnyCalderon.Shared.Domain.Producto", "Producto")
+                    b.HasOne("JunnyCalderon.Shared.Domain.DetalleProducto", "DetalleProducto")
                         .WithMany()
-                        .HasForeignKey("ProductoId");
-
-                    b.HasOne("JunnyCalderon.Shared.Domain.Servicio", "Servicio")
-                        .WithMany()
-                        .HasForeignKey("ServicioId");
+                        .HasForeignKey("ProductoDetalleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("JunnyCalderon.Shared.Domain.Venta", "Venta")
-                        .WithMany("Detalles")
+                        .WithMany("Productos")
                         .HasForeignKey("VentaId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Producto");
+                    b.Navigation("DetalleProducto");
+
+                    b.Navigation("Venta");
+                });
+
+            modelBuilder.Entity("JunnyCalderon.Shared.Domain.DetalleVentaServicio", b =>
+                {
+                    b.HasOne("JunnyCalderon.Shared.Domain.Servicio", "Servicio")
+                        .WithMany()
+                        .HasForeignKey("ServicioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("JunnyCalderon.Shared.Domain.Venta", "Venta")
+                        .WithMany("Servicios")
+                        .HasForeignKey("VentaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Servicio");
 
                     b.Navigation("Venta");
                 });
 
-            modelBuilder.Entity("JunnyCalderon.Shared.Domain.Producto", b =>
+            modelBuilder.Entity("JunnyCalderon.Shared.Domain.Marca", b =>
                 {
-                    b.HasOne("JunnyCalderon.Shared.Domain.Categoria", "Categoria")
-                        .WithMany("Productos")
-                        .HasForeignKey("CategoriaId")
+                    b.HasOne("JunnyCalderon.Shared.Domain.Producto", "Producto")
+                        .WithMany("Marcas")
+                        .HasForeignKey("ProductoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Categoria");
+                    b.Navigation("Producto");
                 });
 
             modelBuilder.Entity("JunnyCalderon.Shared.Domain.ServicioProducto", b =>
                 {
+                    b.HasOne("JunnyCalderon.Shared.Domain.DetalleProducto", "DetalleProducto")
+                        .WithMany()
+                        .HasForeignKey("DetalleProductoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("JunnyCalderon.Shared.Domain.Producto", "Producto")
                         .WithMany()
                         .HasForeignKey("ProductoId")
@@ -645,6 +942,8 @@ namespace JunnyCalderon.App.Migrations
                         .HasForeignKey("ServicioId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("DetalleProducto");
 
                     b.Navigation("Producto");
 
@@ -668,25 +967,27 @@ namespace JunnyCalderon.App.Migrations
                         .WithMany("Ventas")
                         .HasForeignKey("ClienteId");
 
+                    b.HasOne("JunnyCalderon.Shared.Domain.CorteCaja", null)
+                        .WithMany("Ventas")
+                        .HasForeignKey("CorteCajaId");
+
                     b.HasOne("JunnyCalderon.Shared.Domain.Empleado", "Empleado")
                         .WithMany("Ventas")
-                        .HasForeignKey("EmpleadoId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("EmpleadoId");
 
                     b.Navigation("Cliente");
 
                     b.Navigation("Empleado");
                 });
 
-            modelBuilder.Entity("JunnyCalderon.Shared.Domain.Categoria", b =>
-                {
-                    b.Navigation("Productos");
-                });
-
             modelBuilder.Entity("JunnyCalderon.Shared.Domain.Cita", b =>
                 {
                     b.Navigation("Servicios");
+                });
+
+            modelBuilder.Entity("JunnyCalderon.Shared.Domain.CitaServicio", b =>
+                {
+                    b.Navigation("Productos");
                 });
 
             modelBuilder.Entity("JunnyCalderon.Shared.Domain.Cliente", b =>
@@ -701,8 +1002,15 @@ namespace JunnyCalderon.App.Migrations
                     b.Navigation("Detalle");
                 });
 
+            modelBuilder.Entity("JunnyCalderon.Shared.Domain.CorteCaja", b =>
+                {
+                    b.Navigation("Ventas");
+                });
+
             modelBuilder.Entity("JunnyCalderon.Shared.Domain.Empleado", b =>
                 {
+                    b.Navigation("CitasServicios");
+
                     b.Navigation("Usuario");
 
                     b.Navigation("Ventas");
@@ -710,7 +1018,11 @@ namespace JunnyCalderon.App.Migrations
 
             modelBuilder.Entity("JunnyCalderon.Shared.Domain.Producto", b =>
                 {
+                    b.Navigation("Categorias");
+
                     b.Navigation("DetallesProducto");
+
+                    b.Navigation("Marcas");
                 });
 
             modelBuilder.Entity("JunnyCalderon.Shared.Domain.Proveedor", b =>
@@ -727,7 +1039,9 @@ namespace JunnyCalderon.App.Migrations
 
             modelBuilder.Entity("JunnyCalderon.Shared.Domain.Venta", b =>
                 {
-                    b.Navigation("Detalles");
+                    b.Navigation("Productos");
+
+                    b.Navigation("Servicios");
                 });
 #pragma warning restore 612, 618
         }

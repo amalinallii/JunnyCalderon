@@ -1,0 +1,56 @@
+﻿@page "/empleados"
+@rendermode InteractiveServer
+
+<div class="encabezado-empleados">
+    <div class="espacio-vacio"></div> 
+
+    <h1 class="titulo-lujo">Empleados</h1>
+
+    <button class="btn-nuevo-empleado" @onclick="AgregarEmpleado">
+        + Nuevo Empleado
+    </button>
+</div>
+
+
+@if (Empleados == null)
+{
+    <p>Cargando empleados...</p>
+}
+else if (!Empleados.Any())
+{
+    <div class="alert-editorial">No hay empleados registrados.</div>
+}
+else
+{
+    <table class="tabla-empleados">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Teléfono</th>
+                <th>Cargo</th>
+                <th>Estado</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var emp in Empleados)
+            {
+                <tr>
+                    <td class="dato-grande">@emp.Nombre @emp.Apellidos</td>
+                    <td class="dato-grande">@emp.Telefono</td>
+                    <td class="dato-grande">@emp.Cargo</td>
+                    <td>
+                        <span class="estado @(emp.IsEnabled ? "activo" : "inactivo")">
+                            @(emp.IsEnabled ? "Activo" : "Inactivo")
+                        </span>
+                    </td>
+                    <td>
+                        <a href="@($"/empleadoDetalle/{emp.Id}")" class="btn-detalle">
+                            Ver más
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

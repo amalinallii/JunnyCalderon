@@ -1,0 +1,127 @@
+﻿@page "/empleadoAdd"
+@using JunnyCalderon.Shared.Enums
+@using System.ComponentModel.DataAnnotations
+@rendermode InteractiveServer
+
+@if (!IsSaved)
+{
+    <section class="formulario-lujo">
+        <h1 class="titulo-lujo">Registrar Empleado</h1>
+
+        <div class="grid-lujo">
+            <EditForm Model="Empleado" OnValidSubmit="@HandleValidSubmit" OnInvalidSubmit="@HandleInvalidSubmit" FormName="empleadoAddForm" class="formulario">
+                <DataAnnotationsValidator />
+               
+
+                <div class="campo">
+                    <label>Nombre</label>
+                    <InputText class="input" @bind-Value="Empleado.Nombre" />
+                    <ValidationMessage For="@(() => Empleado.Nombre)" />
+                </div>
+
+                <div class="campo">
+                    <label>Apellidos</label>
+                    <InputText class="input" @bind-Value="Empleado.Apellidos" />
+                    <ValidationMessage For="@(() => Empleado.Apellidos)" />
+                </div>
+                <div class="campo">
+                    <label>Fecha de Nacimiento</label>
+                    <InputDate class="input" @bind-Value="Empleado.FechaNac" />
+
+                </div>
+                
+
+                <div class="campo">
+                    <label>Sexo</label>
+                    <InputSelect class="input" @bind-Value="Empleado.Sexo">
+                        @foreach (var sexo in Enum.GetValues<GenderEnum>())
+                        {
+                            <option value="@sexo">@sexo</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="@(() => Empleado.Sexo)" />
+                </div>
+
+                <div class="campo">
+                    <label>Teléfono</label>
+                    <InputText class="input" @bind-Value="Empleado.Telefono" />
+                    <ValidationMessage For="@(() => Empleado.Telefono)" />
+                </div>
+
+                <div class="campo">
+                    <label>Correo</label>
+                    <InputText class="input" @bind-Value="Empleado.Correo" />
+                    <ValidationMessage For="@(() => Empleado.Correo)" />
+                </div>
+
+                <div class="campo">
+                    <label>RFC</label>
+                    <InputText class="input" @bind-Value="Empleado.RFC" />
+                </div>
+                <div class="campo">
+                    <label>Cargo</label>
+                    <InputSelect class="input" @bind-Value="Empleado.Cargo">
+                        @foreach (var cargo in Enum.GetValues<PuestoEnum>())
+                        {
+                            <option value="@cargo">@cargo</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="@(() => Empleado.Cargo)" />
+                </div>
+                <div class="campo">
+                    <label>Fecha de Ingreso</label>
+                    <InputDate class="input" @bind-Value="Empleado.FechaEntrada" />
+
+                </div>
+                <div class="campo">
+                    <label>Fecha Salida</label>
+                    <InputDate class="input" @bind-Value="Empleado.FechaSalida" />
+
+                </div>
+                <div class="campo">
+                    <label>Nota</label>
+                    <InputTextArea class="input" @bind-Value="Empleado.Notas" />
+                </div>
+
+                <div class="campo-inline">
+                    <InputCheckbox class="checkbox" @bind-Value="Empleado.IsEnabled" />
+                    <label>Activo</label>
+                </div>
+
+                <div class="acciones">
+                    <button type="submit" class="btn guardar">Guardar</button>
+                    <button type="button" class="btn cancelar" @onclick="NavigateToOverview">Cancelar</button>
+                </div>
+            </EditForm>
+
+          
+            <div class="columna-imagen">
+                <label class="label-imagen">Fotografía</label>
+                <div class="imagen-circular">
+                    @if (!string.IsNullOrEmpty(previewImageUrl))
+                    {
+                        <img src="@previewImageUrl" alt="Vista previa" />
+                    }
+                    else if (Empleado.ImageContent is not null)
+                    {
+                        <img src="data:image/png;base64,@Convert.ToBase64String(Empleado.ImageContent)" />
+                    }
+                    else
+                    {
+                        <img src="images/user.png" />
+                    }
+                </div>
+
+                <label class="btn-subir-imagen">
+                    Cambiar foto
+                    <InputFile OnChange="OnInputFileChange" />
+                </label>
+            </div>
+        </div>
+    </section>
+}
+else
+{
+    <div class="alert alert-success">@Message</div>
+    <button type="button" class="btn guardar" @onclick="NavigateToOverview">Regresar</button>
+}

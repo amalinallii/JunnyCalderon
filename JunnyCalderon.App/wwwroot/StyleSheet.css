@@ -1,0 +1,107 @@
+﻿.titulo-corte {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    margin-bottom: 1.4rem;
+    color: var(--texto);
+    text-align: center;
+    letter-spacing: 0.5px;
+}
+/* Tarjetas generales */
+.corte-card {
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    margin-bottom: 1.5rem;
+    
+}
+.corte-inicio {
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    margin-bottom: 1.5rem;
+    max-width: 600px;
+    margin: auto;
+}
+
+/* Encabezados de tarjeta */
+.corte-card-header {
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 0.75rem 1rem;
+}
+.corte-card-body {
+    padding: 1rem;
+    background-color: white;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+}
+
+/* Temas de color */
+.corte-bg-morado {
+    background-color: #8B9A46 !important;
+    color: white;
+}
+
+.corte-bg-verde {
+    background-color: #8B9A46 !important;
+    color: white;
+}
+
+.corte-bg-negro {
+    background-color: #1C1C1C !important;
+    color: white;
+}
+
+.corte-bg-amarillo {
+    background-color: #8B9A46 !important;
+    color: white;
+}
+
+/* Controles de formulario */
+.corte-form-control {
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    padding: 0.5rem 0.75rem;
+    width: 100%;
+}
+
+/* Botones */
+.corte-btn {
+    border-radius: 999px;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border: none;
+}
+
+.corte-btn-verde {
+    background-color: #8B9A46;
+    color: white;
+}
+
+.corte-btn-rojo {
+    background-color: #000000;
+    color: white;
+}
+
+/* Etiquetas tipo badge */
+.corte-badge {
+    border-radius: 6px;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.9rem;
+}
+
+/* Layout responsivo */
+@media (min-width: 768px) {
+    .corte-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+}
+
+/* Formulario inicial más estrecho */
+.corte-form-wrapper {
+    max-width: 400px;
+    margin: auto;
+}

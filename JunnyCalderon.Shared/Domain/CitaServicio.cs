@@ -17,5 +17,9 @@ namespace JunnyCalderon.Shared.Domain
         // Muchos CitaServicio a 1 Servicio (N:1)
         public int ServicioId { get; set; }
         public Servicio Servicio { get; set; } = null!;
+        public decimal PrecioUnitario { get; set; }
+        public decimal Subtotal { get; set; }
+        public List<CitaServicioProducto>Productos { get; set; } = new List<CitaServicioProducto>();
+
     }
 }

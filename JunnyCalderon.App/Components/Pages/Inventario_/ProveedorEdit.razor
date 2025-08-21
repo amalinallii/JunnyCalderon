@@ -1,0 +1,55 @@
+﻿@page "/proveedorEdit/{Id:int}"
+ <section class="formulario-lujo">
+        <h1 class="titulo-lujo">Editar Proveedor</h1>
+
+        <EditForm Model="Proveedor" OnValidSubmit="HandleValidSubmit" OnInvalidSubmit="HandleInvalidSubmit">
+      <DataAnnotationsValidator />
+
+      
+            <div class="campo-formulario">
+                <label>Nombre</label>
+                <InputText class="input" @bind-Value="Proveedor.Nombre" />
+                <ValidationMessage For="@(() => Proveedor.Nombre)" />
+            </div>
+
+            <div class="campo-formulario">
+                <label>Descripción</label>
+                <InputTextArea class="input" @bind-Value="Proveedor.Descripcion" />
+                <ValidationMessage For="@(() => Proveedor.Descripcion)" />
+            </div>
+
+            <div class="campo-formulario">
+                <label>Teléfono</label>
+                <InputText class="input" @bind-Value="Proveedor.Telefono" />
+                <ValidationMessage For="@(() => Proveedor.Telefono)" />
+            </div>
+
+            <div class="campo-formulario">
+                <label>Correo electrónico</label>
+                <InputText class="input" @bind-Value="Proveedor.Correo" />
+                <ValidationMessage For="@(() => Proveedor.Correo)" />
+            </div>
+
+            <div class="campo-formulario">
+                <label>Dirección</label>
+                <InputText class="input" @bind-Value="Proveedor.Direccion" />
+                <ValidationMessage For="@(() => Proveedor.Direccion)" />
+            </div>
+
+            <div class="campo-formulario">
+                <label>Estado</label>
+                <InputSelect class="input" @bind-Value="Proveedor.IsEnabled">
+                    <option value="true">Activo</option>
+                    <option value="false">Inactivo</option>
+                </InputSelect>
+            </div>
+        
+
+        <div class="acciones">
+            <button type="submit" class="btn guardar">Guardar</button>
+            <button type="button" class="btn cancelar" @onclick="NavigateBack">Cancelar</button>
+        </div>
+    
+    </EditForm>
+ 
+ </section>

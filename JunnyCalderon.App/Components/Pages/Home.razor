@@ -1,7 +1,315 @@
 ﻿@page "/"
+@using Microsoft.AspNetCore.Components.Forms
+@using System.Text.RegularExpressions
 
-<PageTitle>Home</PageTitle>
+<div class="portada">
+    <img src="images/juny-portada.jpg" alt="Juny Calderon Make Up & Hair Style" />
+</div>
+<div>
+    <h1 class="titulo-lujo">Juny Calderon Professional Hair Cut</h1><br />
 
-<h1>Bienvenidos Junny Calderon Salon</h1>
+    <h4 class="company-description">
+        Juny Calderon Professional Hair Cut es un salón de belleza reconocido por su excelente relación calidad-precio
+        y su enfoque en la transformación personal. Ofrece servicios de cortes de cabello, estética y cambios de imagen,
+        además de tratamientos especializados que realzan la belleza natural de cada cliente.
+    </h4>
+</div>
+<!-- Botón compacto para subir imágenes -->
+<label class="upload-btn" title="Agregar imágenes">
+    <span class="plus-icon">+</span>
+    <InputFile OnChange="OnInputFileChange" multiple style="display:none" />
+</label>
 
-Welcome to your new app.
+<div class="carousel-wrapper">
+    <div class="carousel-container">
+        <button class="btn-nav" @onclick="PrevImage">⯇</button>
+
+        <div class="carousel-track">
+            @if (Images.Count > 0 && CurrentIndex >= 0 && CurrentIndex < Images.Count)
+            {
+                <div class="carousel-img-wrapper">
+                    <img class="carousel-img prev" src="@Images[GetPrevIndex()]" alt="Anterior" />
+                    <button class="delete-btn" @onclick="() => DeleteImage(GetPrevIndex())">🗑</button>
+                </div>
+                <div class="carousel-img-wrapper">
+                    <img class="carousel-img active" src="@Images[CurrentIndex]" alt="Actual" />
+                    <button class="delete-btn" @onclick="() => DeleteImage(CurrentIndex)">🗑</button>
+                </div>
+                <div class="carousel-img-wrapper">
+                    <img class="carousel-img next" src="@Images[GetNextIndex()]" alt="Siguiente" />
+                    <button class="delete-btn" @onclick="() => DeleteImage(GetNextIndex())">🗑</button>
+                </div>
+            }
+            else
+            {
+                <p>No hay imágenes cargadas.</p>
+            }
+        </div>
+
+        <button class="btn-nav" @onclick="NextImage">⯈</button>
+    </div>
+</div>
+
+@if (Images.Count > 0)
+{
+    <div class="carousel-indicators">
+        @for (int i = 0; i < Images.Count; i++)
+        {
+            <span class="indicator @(i == CurrentIndex ? "active" : "")"
+                  @onclick="() => GoToImage(i)">
+            </span>
+        }
+    </div>
+}
+
+<style>
+    .upload-btn {
+        position: absolute;
+        bottom: 12px;
+        right: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #28a745;
+        color: white;
+        width: 40px;
+        height: 40px;
+        font-size: 1.4rem;
+        font-weight: bold;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+        z-index: 3;
+    }
+
+        .upload-btn:hover {
+            background-color: #218838;
+        }
+
+    .plus-icon {
+        vertical-align: middle;
+    }
+
+    .carousel-wrapper {
+        display: flex;
+        justify-content: center;
+        margin-top: 20px;
+    }
+
+    .carousel-container {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: transparent; /* Fondo lavanda claro */
+        /* Si prefieres degradado, reemplaza la línea anterior por esta: */
+        /* background: linear-gradient(135deg, #f3e8ff, #e6f4ea); */
+    }
+
+    .carousel-track {
+        display: flex;
+        gap: 20px;
+        width: 100%;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .carousel-img-wrapper {
+        position: relative;
+        background-color: rgba(243, 232, 255, 0.6); /* Lavanda claro con transparencia */
+        border-radius: 10px;
+        padding: 5px;
+    }
+
+    .carousel-img {
+        width: 400px;
+        height: 300px;
+        border-radius: 10px;
+        object-fit: contain;
+        background-color: transparent;
+        transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+        .carousel-img.active {
+            width: 480px;
+            height: 300px;
+            object-fit: contain;
+            opacity: 1;
+            transform: scale(1.05);
+            z-index: 1;
+        }
+
+        .carousel-img.prev,
+        .carousel-img.next {
+            transform: scale(0.95);
+        }
+
+    .btn-nav {
+        font-size: 1.5rem;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        color: #333;
+    }
+
+        .btn-nav:hover {
+            color: #0078d7;
+        }
+
+    .carousel-indicators {
+        text-align: center;
+        margin-top: 10px;
+    }
+
+    .indicator {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        margin: 0 5px;
+        background: #bbb;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+
+        .indicator.active {
+            background: #0078d7;
+        }
+
+    .delete-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background-color: rgba(255, 0, 0, 0.8);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 28px;
+        height: 28px;
+        font-size: 1rem;
+        display: none;
+        cursor: pointer;
+        z-index: 2;
+    }
+
+    .carousel-img-wrapper:hover .delete-btn {
+        display: block;
+    }
+</style>
+<br />
+
+
+
+
+@code {
+    private List<string> Images = new();
+    private int CurrentIndex = 0;
+    private System.Timers.Timer? AutoAdvanceTimer;
+
+    protected override void OnInitialized()
+    {
+        var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "carrusel");
+
+        if (Directory.Exists(uploadsFolder))
+        {
+            var files = Directory.GetFiles(uploadsFolder);
+            foreach (var file in files)
+            {
+                var fileName = Path.GetFileName(file);
+                Images.Add($"/uploads/carrusel/{fileName}");
+            }
+        }
+
+        if (Images.Count > 0)
+            CurrentIndex = 0;
+
+        AutoAdvanceTimer = new System.Timers.Timer(4000);
+        AutoAdvanceTimer.Elapsed += (sender, args) =>
+        {
+            InvokeAsync(() =>
+            {
+                NextImage();
+                StateHasChanged();
+            });
+        };
+        AutoAdvanceTimer.AutoReset = true;
+        AutoAdvanceTimer.Enabled = true;
+    }
+
+    private async Task OnInputFileChange(InputFileChangeEventArgs e)
+    {
+        var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "carrusel");
+        if (!Directory.Exists(uploadsFolder))
+            Directory.CreateDirectory(uploadsFolder);
+
+        foreach (var file in e.GetMultipleFiles())
+        {
+            var filePath = Path.Combine(uploadsFolder, file.Name);
+
+            await using var stream = File.Create(filePath);
+            await file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024).CopyToAsync(stream);
+
+            Images.Add($"/uploads/carrusel/{file.Name}");
+        }
+
+        if (Images.Count > 0)
+            CurrentIndex = Math.Min(CurrentIndex, Images.Count - 1);
+        else
+            CurrentIndex = 0;
+    }
+
+    private void NextImage()
+    {
+        if (Images.Count == 0) return;
+        CurrentIndex = (CurrentIndex + 1) % Images.Count;
+    }
+
+    private void PrevImage()
+    {
+        if (Images.Count == 0) return;
+        CurrentIndex = (CurrentIndex - 1 + Images.Count) % Images.Count;
+    }
+
+    private void GoToImage(int index)
+    {
+        if (index >= 0 && index < Images.Count)
+            CurrentIndex = index;
+    }
+
+    private int GetPrevIndex() => (Images.Count > 0) ? (CurrentIndex - 1 + Images.Count) % Images.Count : 0;
+    private int GetNextIndex() => (Images.Count > 0) ? (CurrentIndex + 1) % Images.Count : 0;
+
+    private void DeleteImage(int index)
+    {
+        if (index >= 0 && index < Images.Count)
+        {
+            var imageUrl = Images[index];
+            var fileName = Path.GetFileName(imageUrl);
+            var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "carrusel", fileName);
+
+            if (File.Exists(filePath))
+            {
+                File.Delete(filePath);
+            }
+
+            Images.RemoveAt(index);
+
+            if (Images.Count == 0)
+                CurrentIndex = 0;
+            else
+                CurrentIndex = Math.Min(CurrentIndex, Images.Count - 1);
+        }
+    }
+
+    public void Dispose()
+    {
+        AutoAdvanceTimer?.Dispose();
+    }
+    public static string LimpiarNombreArchivo(string nombreOriginal)
+    {
+        var nombreLimpio = Path.GetFileNameWithoutExtension(nombreOriginal);
+        nombreLimpio = Regex.Replace(nombreLimpio, @"[^a-zA-Z0-9\-]", "-");
+        nombreLimpio = nombreLimpio.Length > 50 ? nombreLimpio.Substring(0, 50) : nombreLimpio;
+        return nombreLimpio + Path.GetExtension(nombreOriginal);
+    }
+
+}

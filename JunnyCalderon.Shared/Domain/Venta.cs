@@ -11,22 +11,17 @@ namespace JunnyCalderon.Shared.Domain
     public class Venta
     {
         public int Id { get; set; }
-        public string NoVenta { get; set; } = null!;
-
-        // Muchos Venta a 1 Cliente (N:1) - opcional
+        public int NoVenta { get; set; } 
         public int? ClienteId { get; set; }
         public Cliente? Cliente { get; set; }
-
-        // Muchos Venta a 1 Empleado (N:1)
-        public int EmpleadoId { get; set; }
+        public int? EmpleadoId { get; set; }
         public Empleado Empleado { get; set; } = null!;
-
         public DateTime Fecha { get; set; }
         public decimal Total { get; set; }
         public PagoEnum MetodoPago { get; set; }
-        public string Comentario { get; set; } = null!;
-
-        // 1 Venta a muchos DetalleVenta (1:N)
-        public List<DetalleVenta> Detalles { get; set; } = new List<DetalleVenta>();
+        public string? Comentario { get; set; }
+        public int? CitaId { get; set; }
+        public List<DetalleVentaProducto> Productos { get; set; } = new();
+        public List<DetalleVentaServicio> Servicios { get; set; } = new();
     }
 }

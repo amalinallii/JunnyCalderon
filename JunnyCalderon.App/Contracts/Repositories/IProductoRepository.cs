@@ -4,14 +4,21 @@ namespace JunnyCalderon.App.Contracts.Repositories
 {
     public interface IProductoRepository
     {
-        Task<IEnumerable<Producto>> GetAllAsync();
-        Task<Producto?> GetByIdAsync(int id);
-        Task AddAsync(Producto producto);
-        Task UpdateAsync(Producto producto);
-        Task DeleteAsync(int id);
-        Task<bool> ExistsAsync(int id);
-        Task<IEnumerable<Venta>> GetVentasByProductoIdAsync(int productoId);
-        Task<IEnumerable<Producto>> GetLowStockAsync(int threshold);
+        Task<IEnumerable<Producto>> GetAllProductosAsync();
+        Task<IEnumerable<DetalleProducto>> GetAllDetallesProductoAsync();
+        Task<IEnumerable<string>> GetAllNombreProductosAsync();
+        Task<Producto?> GetProductoByIdAsync(int id);
+        Task<Producto> AddProductoAsync(Producto producto);
+        Task<DetalleProducto> UpdateDetalleProductoAsync(DetalleProducto detalle);
+        Task<DetalleProducto> AddDetalleProductoAsync(DetalleProducto detalle);
+        Task DeleteProductoAsync(int id);
+        Task<bool> ExisteCodigoAsync(string codigo);
+        Task<Producto?> GetProductoByCodigoAsync(string codigo);
+        Task<IEnumerable<DetalleProducto>> GetDetallesByProductoIdAsync(int productoId);
+        Task<DetalleProducto?> GetDetalleProductoByIdAsync(int detalleProductoId);
+
+
+
     }
 
 }

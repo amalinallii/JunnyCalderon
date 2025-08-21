@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-
 namespace JunnyCalderon.Shared.Enums
 {
     public enum PuestoEnum
@@ -11,6 +10,5 @@ namespace JunnyCalderon.Shared.Enums
         Administrador = 0,
         Estilista = 1,
         Asistente = 2
- 
     }
 }

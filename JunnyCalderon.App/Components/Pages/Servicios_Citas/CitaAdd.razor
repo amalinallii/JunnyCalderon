@@ -1,0 +1,173 @@
+﻿@page "/agendar"
+@using JunnyCalderon.Shared.Enums
+@using System.Globalization
+
+   
+    <section class="formulario-lujo">
+        <h1 class="titulo-lujo">Agendar Cita</h1>
+
+
+    <EditForm Model="Cita" OnValidSubmit="MostrarModalResumen"  OnInvalidSubmit="HandleInvalidSubmit">
+                <DataAnnotationsValidator />
+               
+
+                <div class="campo">
+                    <label>Cliente</label>
+                    <select class="input" @bind="Cita.ClienteId">
+                        <option disabled selected value="">-- Selecciona un cliente --</option>
+                        @foreach (var cliente in Clientes)
+                        {
+                            <option value="@cliente.Id">@cliente.Nombre @cliente.Apellidos </option>
+                        }
+                    </select>
+            <ValidationMessage For="@(() => Cita.ClienteId)" />
+                </div>
+
+                <div class="campo">
+                    <label>Profesional</label>
+                    <select class="input" @bind="Cita.EmpleadoId">
+                        <option disabled selected value="">-- Selecciona un profesional --</option>
+                        @foreach (var empleado in Empleados)
+                        {
+                            <option value="@empleado.Id">@empleado.Nombre @empleado.Apellidos</option>
+                        }
+                    </select>
+            <ValidationMessage For="@(() => Cita.EmpleadoId)" />
+                </div>
+
+                <div class="campo">
+                    <label>Fecha</label>
+                    <InputDate class="input" @bind-Value="Cita.Fecha" />
+            <ValidationMessage For="@(() => Cita.Fecha)" />
+                </div>
+
+                <div class="campo">
+                    <label>Hora</label>
+                  <InputText type="time" class="input" @bind-Value="HoraString" />
+            <ValidationMessage For="@(() => Cita.Hora)" />
+                </div>
+
+                <div class="campo">
+                    <div>
+                    <label>Servicios</label>
+                <input type="text" class="input-compra"
+                       placeholder="Buscar servicio por nombre..."
+                       @bind="BusquedaServicio"
+                       @bind:event="oninput" />
+                    </div>
+            <div class="servicios-scroll">
+                <table class="citas-services-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Productos</th>
+                            <th>Precio</th>
+                            <th>✔</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var servicio in ServiciosFiltrados)
+                        {
+                            var enCita = ServiciosEnCita.FirstOrDefault(s => s.ServicioId == servicio.Id);
+                            <tr class="@(enCita != null ? "servicio-de-cita" : "")">
+                                <td>@servicio.Nombre</td>
+                                <td>@servicio.Descripcion</td>
+                                <td>
+                                    @if (enCita != null && enCita.Productos.Any())
+                                    {
+                                        @foreach (var producto in enCita.Productos)
+                                        {
+                                            <div style="margin-bottom:4px;">
+                                                <span>@ObtenerNombreProducto(producto.ProductoId)</span>
+                                                <select @bind="producto.DetalleProductoId">
+                                                    <option value="">--Seleccionar detalle--</option>
+                                                    @foreach (var dp in ObtenerDetalles(producto.ProductoId))
+                                                    {
+                                                        <option value="@dp.Id">@dp.Descripcion</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span>-</span>
+                                    }
+                                </td>
+                                <td>@servicio.PrecioUnitario.ToString("C", CultureInfo.CreateSpecificCulture("es-MX"))</td>
+                                <td>
+                                    <input type="checkbox"
+                                           checked="@(enCita != null)"
+                                           @onchange="@((e) => ToggleServicio(servicio, e.Value))" />
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+
+
+            <ValidationMessage For="@(() => Cita.Servicios)" />
+                </div>
+
+                <div class="campo">
+                    <label>Total</label>
+                    <InputNumber class="input" @bind-Value="Cita.Total" readonly />
+                </div>
+
+                <div class="campo">
+                    <label>Comentario</label>
+                    <InputTextArea class="input" @bind-Value="Cita.Comentario" rows="3" />
+            <ValidationMessage For="@(() => Cita.Comentario)" />
+                </div>
+
+                
+
+                <div class="campo">
+                    <label>Estatus</label>
+                    <InputSelect class="input" @bind-Value="Cita.Estatus">
+                        @foreach (var status in Enum.GetValues<StatusEnum>())
+                        {
+                            <option value="@status">@status</option>
+                        }
+                    </InputSelect>
+            <ValidationMessage For="@(() => Cita.Estatus)" />
+                </div>
+
+                <div class="acciones">
+                    <button type="submit" class="btn guardar">Guardar</button>
+            <button type="button" class="btn cancelar" @onclick="NavigateBack">Cancelar</button>
+                </div>
+            </EditForm>
+
+    </section>
+@if (MostrarResumen)
+{
+    <div class="modal-flotante-overlay">
+        <div class="modal-flotante-container">
+            <h2>Confirmar Cita</h2>
+            <p><strong>Cliente:</strong> @Clientes.FirstOrDefault(c => c.Id == Cita.ClienteId)?.Nombre</p>
+            <p><strong>Profesional:</strong> @Empleados.FirstOrDefault(e => e.Id == Cita.EmpleadoId)?.Nombre</p>
+            <p><strong>Fecha:</strong> @Cita.Fecha.ToString("dddd dd MMMM", new CultureInfo("es-MX"))</p>
+            <p><strong>Hora:</strong> @Cita.Hora.ToString("HH:mm")</p>
+            <p><strong>Servicios:</strong></p>
+            <ul>
+                @foreach (var s in ServiciosEnCita)
+                {
+                    var servicio = TodosLosServicios.FirstOrDefault(ts => ts.Id == s.ServicioId);
+                    <li>@servicio?.Nombre - @servicio?.Descripcion</li>
+                }
+            </ul>
+
+            <p><strong>Total:</strong> @Cita.Total.ToString("C", new CultureInfo("es-MX"))</p>
+            <p><strong>Comentario:</strong> @Cita.Comentario</p>
+
+            <div class="acciones">
+                <button class="btn guardar" @onclick="ConfirmarCita">Confirmar</button>
+                <button class="btn cancelar" @onclick="CancelarResumen">Cancelar</button>
+            </div>
+        </div>
+    </div>
+}

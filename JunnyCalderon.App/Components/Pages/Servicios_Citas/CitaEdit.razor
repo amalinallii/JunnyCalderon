@@ -1,0 +1,123 @@
+﻿@page "/EditCita/{Id:int}"
+@using JunnyCalderon.Shared.Enums
+@using System.Globalization
+
+
+<section class="formulario-lujo">
+    <h1 class="titulo-lujo">Editar Cita</h1>
+
+    @if (Cita != null)
+    {
+        <EditForm Model="Cita" OnValidSubmit="MostrarModalResumen" OnInvalidSubmit="HandleInvalidSubmit">
+            <DataAnnotationsValidator />
+
+            <div class="campo">
+                <label>Cliente</label>
+                <select class="input" @bind="Cita.ClienteId">
+                    <option disabled value="">-- Selecciona un cliente --</option>
+                    @foreach (var cliente in Clientes)
+                    {
+                        <option value="@cliente.Id">@cliente.Nombre @cliente.Apellidos</option>
+                    }
+                </select>
+                <ValidationMessage For="@(() => Cita.ClienteId)" />
+            </div>
+
+            <div class="campo">
+                <label>Profesional</label>
+                <select class="input" @bind="Cita.EmpleadoId">
+                    <option disabled value="">-- Selecciona un profesional --</option>
+                    @foreach (var empleado in Empleados)
+                    {
+                        <option value="@empleado.Id">@empleado.Nombre @empleado.Apellidos</option>
+                    }
+                </select>
+                <ValidationMessage For="@(() => Cita.EmpleadoId)" />
+            </div>
+
+            <div class="campo">
+                <label>Fecha</label>
+                <InputDate class="input" @bind-Value="Cita.Fecha" Min="@DateTime.Today" />
+                <ValidationMessage For="@(() => Cita.Fecha)" />
+            </div>
+
+
+            <div class="campo">
+                <label>Hora</label>
+                <InputText type="time" class="input" @bind-Value="HoraString" />
+                <ValidationMessage For="@(() => Cita.Hora)" />
+            </div>
+
+            <div class="campo">
+                <label>Servicios</label>
+                @foreach (var servicio in TodosLosServicios)
+                {
+                    <div>
+                        <input type="checkbox"
+                               checked="@ServiciosSeleccionados.Any(s => s.Id == servicio.Id)"
+                               @onchange="e => SeleccionarServicio(servicio, e.Value)" />
+                        <span>@servicio.Nombre (@servicio.PrecioUnitario.ToString("C", CultureInfo.CreateSpecificCulture("es-MX")))</span>
+                    </div>
+                }
+                <ValidationMessage For="@(() => Cita.Servicios)" />
+            </div>
+
+            <div class="campo">
+                <label>Total</label>
+                <InputNumber class="input" @bind-Value="Cita.Total" readonly />
+            </div>
+
+            <div class="campo">
+                <label>Comentario</label>
+                <InputTextArea class="input" @bind-Value="Cita.Comentario" rows="3" />
+                <ValidationMessage For="@(() => Cita.Comentario)" />
+            </div>
+
+           
+
+            <div class="campo">
+                <label>Estatus</label>
+                <InputSelect class="input" @bind-Value="Cita.Estatus">
+                    @foreach (var status in Enum.GetValues<StatusEnum>())
+                    {
+                        <option value="@status">@status</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="@(() => Cita.Estatus)" />
+            </div>
+
+            <div class="acciones">
+                <button type="submit" class="btn guardar">Guardar Cambios</button>
+                <button type="button" class="btn cancelar" @onclick="NavigateBack">Cancelar</button>
+                <button type="button" class="btn eliminar" @onclick="EliminarCita">Eliminar</button>
+            </div>
+        </EditForm>
+    }
+</section>
+
+@if (MostrarResumen)
+{
+    <div class="modal-flotante-overlay">
+        <div class="modal-flotante-container">
+            <h2>Resumen de Cita</h2>
+            <p><strong>Cliente:</strong> @Clientes.FirstOrDefault(c => c.Id == Cita.ClienteId)?.Nombre</p>
+            <p><strong>Profesional:</strong> @Empleados.FirstOrDefault(e => e.Id == Cita.EmpleadoId)?.Nombre</p>
+            <p><strong>Fecha:</strong> @Cita.Fecha.ToString("dddd dd MMMM", new CultureInfo("es-MX"))</p>
+            <p><strong>Hora:</strong> @Cita.Hora.ToString("HH:mm")</p>
+            <p><strong>Servicios:</strong></p>
+            <ul>
+                @foreach (var s in ServiciosSeleccionados)
+                {
+                    <li>@s.Nombre - @s.Descripcion</li>
+                }
+            </ul>
+            <p><strong>Total:</strong> @Cita.Total.ToString("C", new CultureInfo("es-MX"))</p>
+            <p><strong>Comentario:</strong> @Cita.Comentario</p>
+
+            <div class="acciones">
+                <button class="btn guardar" @onclick="ConfirmarEdicion">Confirmar</button>
+                <button class="btn cancelar" @onclick="CancelarResumen">Cancelar</button>
+            </div>
+        </div>
+    </div>
+}

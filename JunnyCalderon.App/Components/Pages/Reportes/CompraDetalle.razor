@@ -1,0 +1,57 @@
+﻿@page "/compraDetalle/{CompraId:int}"
+@rendermode InteractiveServer
+
+
+@using JunnyCalderon.Shared.Enums;
+
+<h1 class="compra-productos-title">Detalle de Compra #@Compra?.NoCompra</h1>
+
+@if (Compra is null)
+{
+    <p>Cargando datos...</p>
+}
+else
+{
+    <section class="detalle-compra-container">
+        <div class="compra-info-header">
+            <span><strong>Proveedor:</strong> @Compra.Proveedor?.Nombre</span>
+            <span><strong>Fecha:</strong> @Compra.FechaCompra.ToString("dd/MM/yyyy")</span>
+            <span><strong>Total:</strong> @Compra.Detalle.Sum(d => d.Total).ToString("C")</span>
+        </div>
+
+        <div class="compra-productos-section">
+          
+            <table class="compra-productos-table">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th></th>
+                        <th>Cantidad</th>
+                        <th>Precio Unitario</th>
+                        <th>Subtotal</th>
+                       
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Compra.Detalle)
+                    {
+                        <tr>
+                            <td>@GetProductoName(item)</td>
+                            <td>@GetProductoDescription(item)</td>
+                            <td>@item.Cantidad</td>
+                            <td>@item.PrecioUnitario.ToString("C")</td>
+                            <td>@item.Subtotal.ToString("C")</td>
+                            
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <p><strong>Total:</strong> @GetTotalCompra()</p>
+        </div>
+
+        <div class="compra-actions">
+            <button class="boton-agregar-fila" @onclick="Volver">Regresar</button>
+           
+        </div>
+    </section>
+}

@@ -1,5 +1,8 @@
 html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    height: 100%;
+    margin: 0;
+    overflow-y: auto;
 }
 
 a, .btn-link {
@@ -13,11 +16,11 @@ a, .btn-link {
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
 .content {
-    padding-top: 1.1rem;
+    padding-top: 5rem; /* espacio para el menú fijo */
 }
 
 h1:focus {
@@ -49,3 +52,171 @@ h1:focus {
 .darker-border-checkbox.form-check-input {
     border-color: #929292;
 }
+
+/* ===== Menú horizontal fijo arriba ===== */
+.menu-editorial {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    background-color: #000 !important;
+    padding: 1.5rem 0;
+    z-index: 9999 !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+/* Contenedor del menú: logo a la izquierda, links a la derecha */
+.menu-container {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 0 2rem;
+    margin: 0;
+    gap: 4rem;
+    width: 100%;
+}
+
+/* Logo */
+.menu-logo {
+    font-family: 'Voga', serif;
+    font-size: 2rem;
+    color: white;
+    text-decoration: none;
+    letter-spacing: 1px;
+    padding-left: 3.5rem;
+    flex-shrink: 0;
+}
+
+/* Lista de enlaces en fila */
+.menu-links {
+    list-style: none;
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    margin-left: auto; /* Empuja el menú a la derecha */
+    padding: 0;
+}
+
+/* Estilo general para links y spans que actúan como enlaces */
+.menu-link,
+.menu-item > span {
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 1rem;
+    color: white;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+    /* Hover y activo */
+    .menu-link:hover,
+    .menu-item:hover > span,
+    .menu-link.active {
+        color: #8B9A46;
+        /* o #d4af37 para dorado */
+    }
+
+/* Posición relativa para items con submenu */
+.menu-item {
+    position: relative;
+}
+
+/* Submenú desplegable con nuevo diseño elegante */
+.submenu {
+    position: absolute;
+    top: 100%; /* justo debajo del menú principal */
+    left: 0;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    padding: 1rem 1.5rem;
+    display: none; /* se oculta inicialmente */
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 200px;
+    z-index: 99999;
+}
+
+/*  Mostrar submenu cuando el mouse esté en el .menu-item o en el submenu */
+.menu-item:hover .submenu,
+.menu-item:has(.submenu:hover) .submenu {
+    display: flex;
+}
+
+
+/* Enlaces dentro del submenú */
+.submenu a {
+    color: #333333;
+    font-size: 1rem;
+    text-decoration: none;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+    /* Hover en submenú */
+    .submenu a:hover {
+        background-color: #f0f0f0; /* dorado suave */
+        color: #000000;
+        font-weight: 600;
+    }
+
+/* Iconos */
+.icono {
+    font-size: 1.2rem;
+}
+
+/* Evita que los elementos con id queden ocultos bajo el menú fijo */
+[id]::before {
+    content: "";
+    display: block;
+    height: 5rem; /* igual a .content padding-top */
+    margin-top: -5rem;
+    visibility: hidden;
+    pointer-events: none;
+}
+/*Portada*/
+.portada {
+    width: 100%;
+    max-height: 550px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #000; /* Fondo neutro si hay espacio sobrante */
+   
+}
+
+    .portada img {
+        width: 100%;
+        height: auto;
+        object-fit: cover;
+        border-radius: 0 0 12px 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        
+    }
+.company-description {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 2rem 2.5rem;
+    background-color: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 0.95rem;
+    color: #222;
+    line-height: 1.8;
+    letter-spacing: 0.3px;
+}
+
+    .company-description h2 {
+        font-size: 1.4rem;
+        color: #1b5e20;
+        margin-bottom: 1.2rem;
+        font-weight: 600;
+        border-bottom: 1px solid #c8e6c9;
+        padding-bottom: 0.4rem;
+    }
