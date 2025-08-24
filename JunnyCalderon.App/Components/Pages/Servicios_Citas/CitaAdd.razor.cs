@@ -1,22 +1,25 @@
 ﻿using CurrieTechnologies.Razor.SweetAlert2;
 using JunnyCalderon.App.Contracts.Services;
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.WebUtilities;
+using JunnyCalderon.App.Services;
 using JunnyCalderon.Shared.Domain;
 using JunnyCalderon.Shared.Enums;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.JSInterop;
 using System.Globalization;
 
 namespace JunnyCalderon.App.Components.Pages.Servicios_Citas
 {
     public partial class CitaAdd
     {
+        [Inject] protected IPdfService PdfService { get; set; }
         [Inject] public ICitaDataService CitaDataService { get; set; } = default!;
         [Inject] public IClienteDataService ClienteDataService { get; set; } = default!;
         [Inject] public IEmpleadoDataService EmpleadoDataService { get; set; } = default!;
         [Inject] public IServicioDataService ServicioDataService { get; set; } = default!;
         [Inject] public NavigationManager Navigation { get; set; } = default!;
         [Inject] public SweetAlertService Swal { get; set; } = default!;
-
+        [Inject] protected IJSRuntime JS { get; set; } = default!;
         protected Cita Cita { get; set; } = new();
         protected List<Cliente> Clientes { get; set; } = new();
         protected List<Empleado> Empleados { get; set; } = new();
@@ -238,14 +241,23 @@ namespace JunnyCalderon.App.Components.Pages.Servicios_Citas
                     Servicios = ServiciosEnCita
                 };
 
-                // Guardar TODO en la base de datos
+               
                 await CitaDataService.AddCitaCompletaAsync(cita);
 
+                var pdfBytes = PdfService.GenerarPdfCita(cita);
+                if (pdfBytes != null && pdfBytes.Length > 0)
+                {
+                    var base64 = Convert.ToBase64String(pdfBytes);
+                    var fileName = $"Cita_{cita.Id}.pdf";
+                    await JS.InvokeVoidAsync("downloadPdf", base64, fileName);
+                }
+
+                
                 var result = await Swal.FireAsync(new SweetAlertOptions
                 {
                     Title = "Cita agendada",
                     Html = $"<b>Fecha:</b> {Cita.Fecha:dd/MM/yyyy}<br>" +
-                          $"<b>Hora:</b> {Cita.Hora:HH:mm}",
+                           $"<b>Hora:</b> {Cita.Hora:HH:mm}",
                     Icon = SweetAlertIcon.Success,
                     ShowConfirmButton = true
                 });
@@ -260,6 +272,7 @@ namespace JunnyCalderon.App.Components.Pages.Servicios_Citas
                 await Swal.FireAsync("Error", $"No se pudo agendar la cita: {ex.Message}", SweetAlertIcon.Error);
             }
         }
+
 
         private void CancelarResumen() => MostrarResumen = false;
 
