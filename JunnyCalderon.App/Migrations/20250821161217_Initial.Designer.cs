@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace JunnyCalderon.App.Migrations
 {
     [DbContext(typeof(JunnyCalderonDbContext))]
-    [Migration("20250821060648_Initial2")]
-    partial class Initial2
+    [Migration("20250821161217_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
