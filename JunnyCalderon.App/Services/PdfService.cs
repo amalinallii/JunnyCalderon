@@ -198,7 +198,11 @@ namespace JunnyCalderon.App.Services
                      .PaddingVertical(8).PaddingHorizontal(8)
                      .Background(Colors.White);
 
-        private static string FormatoMoneda(decimal valor) => valor.ToString("C", Currency);
+        private string FormatoMoneda(decimal monto)
+        {
+            return monto.ToString("C2", new CultureInfo("es-MX"));
+        }
+
 
         private static string ObtenerNombreMetodoPago(PagoEnum metodo)
         {
@@ -220,12 +224,12 @@ namespace JunnyCalderon.App.Services
                 container.Page(page =>
                 {
                     page.Size(PageSizes.A4);
-                    page.Margin(20);
+                    page.Margin(25);
                     page.DefaultTextStyle(x => x.FontSize(10).FontFamily("Helvetica"));
                     page.Background(Colors.White);
 
-                    page.Header().Element(c => EncabezadoCita(c, cita, cliente, empleado));
-                    page.Content().Element(c => ContenidoCita(c, cita));
+                    page.Header().Element(c => EncabezadoCita(c, cita));
+                    page.Content().Element(c => ContenidoCita(c, cita, cliente, empleado));
                     page.Footer().Element(PieDePagina);
                 });
             });
@@ -235,104 +239,156 @@ namespace JunnyCalderon.App.Services
             return stream.ToArray();
         }
 
-        private void EncabezadoCita(IContainer container, Cita cita, Cliente? cliente, Empleado? empleado) => container
-            .BorderBottom(1).BorderColor(Colors.Black)
-            .PaddingBottom(10)
-            .Column(col =>
+        private void EncabezadoCita(IContainer container, Cita cita)
+        {
+            container.PaddingBottom(15).Column(col =>
             {
+                // Logo o nombre del negocio
                 var logoBytes = CargarLogo();
                 if (logoBytes.Length > 0)
                 {
-                    col.Item().AlignCenter().Height(100).Image(logoBytes);
+                    col.Item().AlignCenter().Height(80).Image(logoBytes);
                 }
                 else
                 {
-                    col.Item().AlignCenter().Text("Juny Calderon").Bold().FontSize(28).FontColor(Colors.Black).FontFamily(PrimaryFont);
+                    col.Item().AlignCenter().Text("Juny Calderon")
+                        .Bold().FontSize(24).FontColor(Colors.Black).FontFamily("Helvetica");
                 }
 
+                // Fecha de emisión del documento
+                col.Item().AlignRight()
+           .Text($"Fecha de emisión: {DateTime.Now.ToString("dd/MM/yyyy HH:mm", new CultureInfo("es-MX"))}")
+           .FontSize(9).FontColor(Colors.Grey.Darken1);
+            
+        });
+        }
 
+        private void ContenidoCita(IContainer container, Cita cita, Cliente? cliente, Empleado? empleado)
+        {
+            container.Column(col =>
+            {
+                col.Spacing(20);
 
-                col.Item().PaddingTop(15).Row(row =>
+                // 📋 Información principal de la cita
+                col.Item().Background(Colors.Grey.Lighten3).Padding(15).Column(infoCol =>
                 {
-                    row.RelativeColumn().Column(detalleCol =>
-                    {
-                        detalleCol.Item().Text($"Cita #: {cita.Id}").FontSize(12);
-                        detalleCol.Item().Text($"Fecha: {cita.Fecha:dd/MM/yyyy} {cita.Hora:HH:mm}").FontSize(12);
-                        detalleCol.Item().Text($"Estatus: {cita.Estatus}").FontSize(12);
-                    });
+                    infoCol.Item().Text("INFORMACIÓN DE LA CITA").Bold().FontSize(12).FontColor(Colors.Black);
 
-                    row.ConstantColumn(180).Column(infoCol =>
+                    infoCol.Item().PaddingTop(10).Row(row =>
                     {
-                        var nombreCliente = cliente != null
-                            ? $"{cliente.Nombre} {cliente.Apellidos}".Trim()
-                            : "N/A";
-                        infoCol.Item().Text($"Cliente: {nombreCliente}").FontSize(12);
+                        row.RelativeColumn().Column(leftCol =>
+                        {
+                            leftCol.Item().Text($"+ Fecha:{cita.Fecha.ToString("dddd, dd MMMM yyyy", new CultureInfo("es-MX"))}").FontSize(12);
+                            leftCol.Item().Text($"+ Hora: {FormatoHora12Horas(cita.Hora)}").FontSize(12);
+                            leftCol.Item().Text($"+ Duración estimada: {CalcularDuracionTotal(cita)}").FontSize(12);
+                            leftCol.Item().Text($"+ Estado: {cita.Estatus}").FontSize(12);
+                        });
 
-                        var nombreEmpleado = empleado != null
+                        row.RelativeColumn().Column(rightCol =>
+                        {
+                            var nombreCliente = cliente != null
+                     ? $"{cliente.Nombre} {cliente.Apellidos} ".Trim()
+                     : "N/A";
+                            var nombreEmpleado = empleado != null
                      ? $"{empleado.Nombre} {empleado.Apellidos}".Trim()
                      : "N/A";
-                        infoCol.Item().Text($"Atendió: {nombreEmpleado}").FontSize(12);
+                            rightCol.Item().Text($"+ Cliente: {nombreCliente}").FontSize(12);
+                            rightCol.Item().Text($"+ Profesional: {nombreEmpleado}").FontSize(12);
+                            
+                           
+                        });
                     });
                 });
-            });
 
-        private void ContenidoCita(IContainer container, Cita cita) => container.Column(col =>
-        {
-            col.Spacing(15);
-
-            // 🧩 Datos generales
-            col.Item().Text("Detalles de la cita").Bold().FontSize(14).FontColor(Colors.Black);
-            col.Item().Column(info =>
-            {
-                info.Item().Text($"Cliente: {cita.Cliente?.Nombre ?? "N/A"}").FontSize(12);
-                info.Item().Text($"Profesional: {cita.Empleado?.Nombre ?? "N/A"}").FontSize(12);
-                info.Item().Text($"Fecha: {cita.Fecha.ToString("dddd dd MMMM", new CultureInfo("es-MX"))}").FontSize(12);
-                info.Item().Text($"Hora: {cita.Hora.ToString("HH:mm")}").FontSize(12);
-                info.Item().Text($"Estatus: {cita.Estatus}").FontSize(12);
-            });
-
-            // 🧩 Servicios agendados
-            if (cita.Servicios != null && cita.Servicios.Any())
-            {
-                col.Item().Text("Servicios agendados").Bold().FontSize(14).FontColor(Colors.Black);
-                col.Item().Table(table =>
+                // 🧪 Servicios agendados
+                if (cita.Servicios != null && cita.Servicios.Any())
                 {
-                    table.ColumnsDefinition(c =>
+                    col.Item().Column(serviciosCol =>
                     {
-                        c.RelativeColumn(4); // Servicio
-                        c.RelativeColumn(6); // Descripción
+                        serviciosCol.Item().Text("SERVICIOS AGENDADOS").Bold().FontSize(14).FontColor(Colors.Black);
+
+                        serviciosCol.Item().Table(table =>
+                        {
+                            table.ColumnsDefinition(c =>
+                            {
+                                c.RelativeColumn(3); // Servicio
+                                c.RelativeColumn(5); // Descripción
+                                c.RelativeColumn(2); // Duración
+                                c.RelativeColumn(2); // Precio
+                            });
+
+                            table.Header(header =>
+                            {
+                                header.Cell().Element(CellEstilo).Text("SERVICIO");
+                                header.Cell().Element(CellEstilo).Text("DESCRIPCIÓN");
+                                header.Cell().Element(CellEstilo).Text("DURACIÓN");
+                                header.Cell().Element(CellEstilo).Text("PRECIO");
+                            });
+
+                            foreach (var s in cita.Servicios)
+                            {
+                                var servicio = s.Servicio;
+                                var nombre = servicio?.Nombre ?? $"Servicio #{s.ServicioId}";
+                                var descripcion = servicio?.Descripcion ?? "—";
+                                var duracion = servicio?.Tiempo.ToString(@"hh\:mm") ?? "—";
+                                var precio = servicio?.PrecioUnitario ?? s.PrecioUnitario;
+
+                                table.Cell().Element(CellContenido).Text(nombre).FontSize(10);
+                                table.Cell().Element(CellContenido).Text(descripcion).FontSize(9);
+                                table.Cell().Element(CellContenido).AlignCenter().Text(duracion).FontSize(9);
+                                table.Cell().Element(CellContenido).AlignRight().Text(FormatoMoneda(precio)).FontSize(10);
+                            }
+
+                            // Fila de total
+                            table.Cell().ColumnSpan(3).Element(CellContenido).AlignRight().Text("TOTAL:").Bold().FontSize(11);
+                            table.Cell().Element(CellContenido).AlignRight().Text(FormatoMoneda(cita.Total)).Bold().FontSize(11);
+                        });
                     });
+                }
 
-                    table.Header(header =>
+                // 💬 Comentarios adicionales
+                if (!string.IsNullOrWhiteSpace(cita.Comentario))
+                {
+                    col.Item().Background(Colors.Grey.Lighten4).Padding(15).Column(comentariosCol =>
                     {
-                        header.Cell().Element(CellEstilo).Text("SERVICIO").FontColor(Colors.White);
-                        header.Cell().Element(CellEstilo).Text("DESCRIPCIÓN");
+                        comentariosCol.Item().Text("COMENTARIOS ADICIONALES").Bold().FontSize(12).FontColor(Colors.Grey.Darken2);
+                        comentariosCol.Item().PaddingTop(5).Text(cita.Comentario).Italic().FontSize(10).FontColor(Colors.Grey.Darken1);
                     });
+                }
 
-                    foreach (var s in cita.Servicios)
-                    {
-                        var nombre = s.Servicio?.Nombre ?? $"Servicio #{s.ServicioId}";
-                        var descripcion = s.Servicio?.Descripcion ?? "—";
-
-                        table.Cell().Element(CellContenido).Text(nombre).FontSize(10);
-                        table.Cell().Element(CellContenido).Text(descripcion).FontSize(9);
-                    }
+                // 📝 Notas importantes
+                col.Item().PaddingTop(20).Column(notasCol =>
+                {
+                    notasCol.Item().Text("📋 Notas importantes:").Bold().FontSize(10).FontColor(Colors.Grey.Darken2);
+                    notasCol.Item().Text("• Llegar 10 minutos antes de la cita").FontSize(9).FontColor(Colors.Grey.Darken1);
+                    notasCol.Item().Text("• Cancelaciones con 24 horas de anticipación").FontSize(9).FontColor(Colors.Grey.Darken1);
+                    
                 });
-            }
+            });
+        }
 
-            // 🧩 Total
-            col.Item().PaddingTop(10).AlignRight().Text($"Total: {FormatoMoneda(cita.Total)}").Bold().FontSize(12);
+        // Métodos auxiliares
+        private string FormatoHora12Horas(TimeOnly hora)
+        {
+            return hora.ToString("hh:mm tt", new CultureInfo("es-MX"));
+        }
 
-            // 🧩 Comentario
-            if (!string.IsNullOrWhiteSpace(cita.Comentario))
-            {
-                col.Item().PaddingTop(10)
-                    .Text($"Comentario: {cita.Comentario}")
-                    .Italic().FontSize(10).FontColor(Colors.Grey.Darken1);
-            }
-        });
+        private string CalcularDuracionTotal(Cita cita)
+        {
+            var totalMinutos = cita.DuracionTotalMinutos;
+            var horas = totalMinutos / 60;
+            var minutos = totalMinutos % 60;
 
+            if (horas > 0 && minutos > 0)
+                return $"{horas}h {minutos}min";
+            else if (horas > 0)
+                return $"{horas}h";
+            else
+                return $"{minutos}min";
+        }
 
+       
+       
         private byte[] CargarLogo()
         {
             var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "assets", "logo-jc.jpg");

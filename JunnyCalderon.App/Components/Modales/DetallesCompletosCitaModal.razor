@@ -5,7 +5,7 @@
 <div class="modal-overlay-cita @(IsVisible ? "visible" : "")" @onclick="OnOverlayClick">
     <div class="modal-container-cita" @onclick:stopPropagation>
         <div class="modal-header-cita">
-            <h2>📋 Detalles de la Cita</h2>
+            <h2>Detalles de la Cita</h2>
             <button class="modal-close-cita" @onclick="Close">×</button>
         </div>
 
@@ -213,7 +213,7 @@
         justify-content: flex-end;
     }
 
-    /* Estilos del contenido del modal */
+    
     .cita-info-grid {
         display: flex;
         flex-direction: column;
@@ -258,7 +258,7 @@
         font-size: 1.2rem;
     }
 
-    /* Servicios en el modal */
+    
     .servicios-modal {
         display: flex;
         flex-direction: column;
@@ -309,7 +309,6 @@
         padding: 20px;
     }
 
-    /* Comentarios */
     .comentarios-box {
         background: white;
         padding: 15px;
@@ -319,7 +318,7 @@
         font-style: italic;
     }
 
-    /* Badge en modal */
+    
     .status-badge-modal {
         display: inline-block;
         padding: 6px 12px;
@@ -330,7 +329,7 @@
         letter-spacing: 0.5px;
     }
 
-    /* Botón cerrar */
+    
     .btn-cerrar {
         background: #6c757d;
         color: white;

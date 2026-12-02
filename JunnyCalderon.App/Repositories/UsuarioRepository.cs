@@ -43,10 +43,7 @@ namespace JunnyCalderon.App.Repositories;
             {
                 usuarioExistente.NombreUsuario = usuario.NombreUsuario;
                 usuarioExistente.ContraseñaHash = usuario.ContraseñaHash;
-                usuarioExistente.EmpleadoId = usuario.EmpleadoId;
-                usuarioExistente.Rol = usuario.Rol;
-                usuarioExistente.IsActivo = usuario.IsActivo;
-
+               
                 await _db.SaveChangesAsync();
             }
 
@@ -62,5 +59,10 @@ namespace JunnyCalderon.App.Repositories;
                 await _db.SaveChangesAsync();
             }
         }
+
+    public async Task<Usuario?> GetByNombreUsuarioAsync(string nombreUsuario)
+    {
+        return await _db.Usuarios.FirstOrDefaultAsync(u => u.NombreUsuario == nombreUsuario);
     }
+}
 

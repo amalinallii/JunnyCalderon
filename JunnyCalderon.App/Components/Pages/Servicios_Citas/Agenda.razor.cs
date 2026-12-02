@@ -160,7 +160,7 @@ namespace JunnyCalderon.App.Components.Pages.Servicios_Citas
 
             var colorServicio = cita.Servicios.FirstOrDefault()?.Servicio?.Color;
 
-            // Todas las citas anteriores a hoy se consideran pasadas
+           
             var esPasada = cita.Fecha.Date < DateTime.Today;
 
             if (string.IsNullOrWhiteSpace(colorServicio))
@@ -252,7 +252,7 @@ namespace JunnyCalderon.App.Components.Pages.Servicios_Citas
            
             CitasFiltradas = TodasCitas;
 
-            // Filtrar por profesional
+           
             if (ProfesionalSeleccionadoId.HasValue)
             {
                 CitasFiltradas = CitasFiltradas
@@ -260,7 +260,7 @@ namespace JunnyCalderon.App.Components.Pages.Servicios_Citas
                     .ToList();
             }
 
-            // Filtrar por estatus
+            
             if (EstatusSeleccionado.HasValue)
             {
                 if (EstatusSeleccionado == StatusEnum.Cancelada)

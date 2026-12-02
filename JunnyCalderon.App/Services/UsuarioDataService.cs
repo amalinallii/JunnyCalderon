@@ -27,6 +27,11 @@ namespace JunnyCalderon.App.Services
             return await _repository.GetAllUsuariosAsync();
         }
 
+        public async Task<Usuario?> GetByNombreUsuarioAsync(string nombreUsuario)
+        {
+            return await _repository.GetByNombreUsuarioAsync(nombreUsuario);
+        }
+
         public async Task<Usuario?> GetUsuarioByIdAsync(int id)
         {
            return await _repository.GetUsuarioByIdAsync(id);

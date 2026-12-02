@@ -96,7 +96,7 @@ namespace JunnyCalderon.App.Data
                       .HasForeignKey(cs => cs.ServicioId);
             });
 
-            // ✅ CONFIGURACIÓN PARA CitaServicioProducto (te faltaba)
+            
             modelBuilder.Entity<CitaServicioProducto>(entity =>
             {
                 entity.HasKey(csp => csp.Id);

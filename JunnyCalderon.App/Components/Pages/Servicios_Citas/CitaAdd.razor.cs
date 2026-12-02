@@ -238,11 +238,16 @@ namespace JunnyCalderon.App.Components.Pages.Servicios_Citas
                     Total = Cita.Total,
                     Comentario = Cita.Comentario,
                     Estatus = Cita.Estatus,
-                    Servicios = ServiciosEnCita
+                    Servicios = ServiciosEnCita,
+                    
                 };
 
-               
-                await CitaDataService.AddCitaCompletaAsync(cita);
+
+                var CitaGenerada = await CitaDataService.AddCitaAsync(cita);
+                cita.Id = CitaGenerada.Id;
+                cita.Cliente = Clientes.FirstOrDefault(c => c.Id == cita.ClienteId);
+                cita.Empleado = Empleados.FirstOrDefault(e => e.Id == cita.EmpleadoId);
+
 
                 var pdfBytes = PdfService.GenerarPdfCita(cita);
                 if (pdfBytes != null && pdfBytes.Length > 0)
@@ -259,13 +264,13 @@ namespace JunnyCalderon.App.Components.Pages.Servicios_Citas
                     Html = $"<b>Fecha:</b> {Cita.Fecha:dd/MM/yyyy}<br>" +
                            $"<b>Hora:</b> {Cita.Hora:HH:mm}",
                     Icon = SweetAlertIcon.Success,
-                    ShowConfirmButton = true
+                    Timer = 1200,
+                    ShowConfirmButton = false
                 });
 
-                if (result.IsConfirmed)
-                {
+               
                     Navigation.NavigateTo("/citas");
-                }
+                
             }
             catch (Exception ex)
             {

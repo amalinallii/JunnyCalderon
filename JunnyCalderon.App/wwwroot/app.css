@@ -86,6 +86,10 @@ h1:focus {
     padding-left: 3.5rem;
     flex-shrink: 0;
 }
+.logo-image {
+    height: 50px;
+    width: auto;
+}
 
 /* Lista de enlaces en fila */
 .menu-links {
